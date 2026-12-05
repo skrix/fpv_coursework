@@ -45,6 +45,6 @@ ros2 run fpv_coursework flight_test
 ## Building
 ```bash
 cd $WORKSPACE_FOLDER/fpv_coursework
-colcon build --packages-select fpv_coursework
+colcon build --packages-select fpv_coursework --symlink-install
 source install/setup.sh
 ```
