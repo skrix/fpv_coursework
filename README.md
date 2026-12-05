@@ -30,7 +30,7 @@ export WORKSPACE_FOLDER=$HOME/Labs
 ```bash
 source $WORKSPACE_FOLDER/fpv_coursework/src/fpv_coursework/setup.sh
 
-ros2 launch ardupilot_gz_bringup iris_runway.launch.py
+ros2 launch ardupilot_gz_bringup iris_maze.launch.py
 ```
 
 
