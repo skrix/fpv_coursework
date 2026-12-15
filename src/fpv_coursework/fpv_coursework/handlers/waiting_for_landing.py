@@ -13,8 +13,10 @@ class WaitingForLandingHandler(FlightStateHandler):
         if node.status is None:
             return
 
-        if not node.status.flying:
-            node.get_logger().info('Landing completed')
+        if node.status.flying:
+            return
+
+        node.get_logger().info('Landing completed')
 
         if node.odometry is not None:
             altitude = node.odometry.pose.pose.position.z
