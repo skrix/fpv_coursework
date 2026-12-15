@@ -35,6 +35,10 @@ class Messages:
         return PoseStamped(header=header, pose=Pose(position=position))
 
     @staticmethod
+    def to_points(path: Path) -> list[Point]:
+        return [Messages.position(pose.pose) for pose in path.poses]
+
+    @staticmethod
     def _pose_at(goal: PoseStamped, x: float, y: float) -> PoseStamped:
         position = PointMessage(x=x, y=y, z=goal.pose.position.z)
         return PoseStamped(header=goal.header, pose=Pose(position=position))
