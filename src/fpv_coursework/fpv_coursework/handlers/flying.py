@@ -15,7 +15,7 @@ class FlyingHandler(FlightStateHandler):
 
     DELTA_X = 5.2
     DELTA_Y = -0.4
-        
+
     def __init__(self):
         super().__init__()
 
@@ -28,19 +28,19 @@ class FlyingHandler(FlightStateHandler):
     def handle(self, node: "FlightTestNode") -> None:
         if self.publisher is None:
             self.publisher = node.create_publisher(TwistStamped, "/ap/v1/cmd_vel", 10)
-    
+
         if node.status is None or not node.status.armed:
             node.fail("Drone disarmed unexpectedly during flight")
             return
-        
+
         if node.odometry is not None:
             self.calc_target(node)
-            
+
             pos_x = node.odometry.pose.pose.position.x
             pos_y = node.odometry.pose.pose.position.y
 
-            dx = self.target_x - pos_x        
-            dy = self.target_y - pos_y        
+            dx = self.target_x - pos_x
+            dy = self.target_y - pos_y
             distance = math.sqrt(dx**2 + dy**2)
 
             node.get_logger().info(
@@ -69,12 +69,12 @@ class FlyingHandler(FlightStateHandler):
         if node.odometry is not None:
             if self.start_x is None:
                 self.start_x = node.odometry.pose.pose.position.x
-            
+
             if self.start_y is None:
                 self.start_y = node.odometry.pose.pose.position.y
-            
+
             if self.target_x is None:
                 self.target_x = self.start_x - self.DELTA_X
-            
+
             if self.target_y is None:
                 self.target_y = self.start_y - self.DELTA_Y

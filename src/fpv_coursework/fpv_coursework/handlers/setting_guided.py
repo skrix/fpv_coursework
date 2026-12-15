@@ -15,7 +15,7 @@ class SettingGuidedHandler(FlightStateHandler):
                 node.GUIDED_MODE,
                 partial(self.guided_mode_callback, node),
         )
-    
+
     def guided_mode_callback(self, node: "FlightTestNode", future) -> None:
         node.request_in_progress = False
 
@@ -24,13 +24,13 @@ class SettingGuidedHandler(FlightStateHandler):
         except Exception as error:
             node.fail(f"GUIDED mode request failed: {error}")
             return
-        
+
         if not response.status or response.curr_mode != node.GUIDED_MODE:
             node.fail(
                 f"Could not enable GUIDED mode, current mode: "
                 f"{response.curr_mode}"
             )
             return
-        
+
         node.get_logger().info("GUIDED mode enabled")
         node.state = FlightState.ARMING

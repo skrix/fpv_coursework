@@ -19,9 +19,9 @@ class HoveringHandler(FlightStateHandler):
             node.get_logger().debug(
                 f"Gazebo altitude: {altitude:.2f} m"
             )
-        
+
         elapsed = time.monotonic() - node.hover_started_at
-        
+
         if elapsed >= node.HOVER_DURATION:
             node.get_logger().info("Hover completed, starting flying")
             node.state = FlightState.FLYING

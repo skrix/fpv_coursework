@@ -21,10 +21,10 @@ class ArmingHandler(FlightStateHandler):
 
         request = ArmMotors.Request()
         request.arm = True
-        
+
         future = node.arm_client.call_async(request)
         future.add_done_callback(partial(self.arm_callback, node))
-        
+
         node.get_logger().info("Requesting motor arming")
 
     def arm_callback(self, node: "FlightTestNode", future) -> None:
@@ -35,10 +35,10 @@ class ArmingHandler(FlightStateHandler):
         except Exception as error:
             node.fail(f"Arming service failed: {error}")
             return
-        
+
         if not response.result:
             node.fail("ArduPilot rejected the arming request")
             return
-        
+
         node.get_logger().info("Motors armed")
         node.state = FlightState.TAKING_OFF
