@@ -1,0 +1,25 @@
+{
+  "variant": 52,
+  "route": {
+    "code": "R10",
+    "offset_sign": {"x": 1.0, "y": -1.0},
+    "waypoints": [
+      {"dx": 5.2, "dy": 1.4},
+      {"dx": 7.8, "dy": 0.2},
+      {"dx": 8.2, "dy": -1.1},
+      {"dx": 5.8, "dy": -0.1},
+      {"dx": 4.0, "dy": 0.8}
+    ]
+  },
+  "planner": {
+    "algorithm": "weighted_astar",
+    "heuristic": "octile",
+    "connectivity": 8,
+    "weight": 1.5
+  },
+  "safety_margin_m": 0.7,
+  "max_speed_mps": 0.8,
+  "waypoint_tolerance_m": 0.20,
+  "smoothing": "until_stable",
+  "study": {"parameter": "waypoint_tolerance_m", "values": [0.10, 0.20, 0.40]}
+}
