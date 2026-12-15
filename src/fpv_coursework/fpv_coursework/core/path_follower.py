@@ -1,9 +1,14 @@
+import math
 from typing import Sequence
 
 from .grid import Point
 from .guidance import Guidance
 from .polyline import Polyline
 from .speed_profile import SpeedProfile
+
+Velocity = tuple[float, float]
+
+STOP: Velocity = (0.0, 0.0)
 
 
 class PathFollower:
@@ -22,3 +27,20 @@ class PathFollower:
 
     def clear(self) -> None:
         self._path = None
+
+    def command(self, position: Point) -> Velocity:
+        if self._path is None:
+            return STOP
+        target = self._guidance.target(self._path, position)
+        speed = self._speed_profile.speed(self._path, position)
+        return self._towards(position, target, speed)
+
+    @staticmethod
+    def _towards(position: Point, target: Point, speed: float) -> Velocity:
+        x, y = position
+        target_x, target_y = target
+        dx, dy = target_x - x, target_y - y
+        distance = math.hypot(dx, dy)
+        if distance == 0:
+            return STOP
+        return dx / distance * speed, dy / distance * speed
