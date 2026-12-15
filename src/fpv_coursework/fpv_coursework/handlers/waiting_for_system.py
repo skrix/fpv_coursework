@@ -16,5 +16,14 @@ class WaitingForSystemHandler(FlightStateHandler):
         if not node.services_ready():
             return
 
-        node.get_logger().info('ArduPilot and all services are available')
+        if not node.pose.available():
+            return
+
+        start = node.pose.position()
+        if start is None:
+            return
+
+        node.start_route(start)
+
+        node.get_logger().info('ArduPilot, services and TF are available')
         node.state = FlightState.PREARM_CHECK

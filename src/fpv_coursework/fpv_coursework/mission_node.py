@@ -8,8 +8,11 @@ from rclpy.node import Node
 from std_srvs.srv import Trigger
 
 from .core.config import Config
+from .core.grid import Point
+from .core.route import Route
 from .flight_state import FlightState
 from .handlers import HANDLERS
+from .tf_pose import TfPose
 
 PACKAGE_NAME = 'fpv_coursework'
 
@@ -26,6 +29,8 @@ class MissionNode(Node):
         settings_file = self.declare_parameter('settings_file', default_settings).value
         self.config = Config.from_file(settings_file)
         self.takeoff_altitude_m = self.declare_parameter('takeoff_altitude_m', 2.0).value
+        map_frame = self.declare_parameter('map_frame', 'map').value
+        base_frame = self.declare_parameter('base_frame', 'base_link').value
         control_rate_hz = self.declare_parameter('control_rate_hz', 10.0).value
 
         self.state = FlightState.WAITING_FOR_SYSTEM
@@ -34,6 +39,8 @@ class MissionNode(Node):
         self.status = None
         self.odometry = None
         self.hover_started_at = None
+        self.route: Route | None = None
+        self.pose = TfPose(self, map_frame, base_frame)
 
         self._handlers = HANDLERS
 
@@ -93,6 +100,12 @@ class MissionNode(Node):
             and self.arm_client.service_is_ready()
             and self.takeoff_client.service_is_ready()
         )
+
+    def start_route(self, start: Point) -> None:
+        config = self.config
+        self.route = Route.from_offsets(start, config.route_waypoints, config.route_offset_sign)
+        targets = ', '.join(f'({x:.2f}, {y:.2f})' for x, y in self.route.targets)
+        self.get_logger().info(f'Route from ({start[0]:.2f}, {start[1]:.2f}): {targets}')
 
     def control_loop(self):
         handler = self._handlers.get(self.state)
