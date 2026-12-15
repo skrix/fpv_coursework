@@ -35,6 +35,7 @@ class MissionNode(Node):
 
         self.state = FlightState.WAITING_FOR_SYSTEM
         self.request_in_progress = False
+        self.takeoff_accepted = False
 
         self.status = None
         self.odometry = None
