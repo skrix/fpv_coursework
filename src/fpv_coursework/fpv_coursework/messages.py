@@ -1,5 +1,5 @@
-from geometry_msgs.msg import Pose
-from nav_msgs.msg import OccupancyGrid
+from geometry_msgs.msg import Point as PointMessage, Pose, PoseStamped
+from nav_msgs.msg import OccupancyGrid, Path
 
 from .core.grid import Grid, Point
 
@@ -21,3 +21,13 @@ class Messages:
     @staticmethod
     def position(pose: Pose) -> Point:
         return pose.position.x, pose.position.y
+
+    @staticmethod
+    def to_path(goal: PoseStamped, waypoints: list[Point]) -> Path:
+        poses = [Messages._pose_at(goal, x, y) for x, y in waypoints]
+        return Path(header=goal.header, poses=poses)
+
+    @staticmethod
+    def _pose_at(goal: PoseStamped, x: float, y: float) -> PoseStamped:
+        position = PointMessage(x=x, y=y, z=goal.pose.position.z)
+        return PoseStamped(header=goal.header, pose=Pose(position=position))
