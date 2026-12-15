@@ -1,5 +1,5 @@
 from geometry_msgs.msg import PoseStamped
-from nav_msgs.msg import OccupancyGrid
+from nav_msgs.msg import OccupancyGrid, Path
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile
 
@@ -11,6 +11,7 @@ from .tf_pose import TfPose
 
 MAP_TOPIC = '/map'
 GOAL_TOPIC = '/mission/goal'
+PATH_TOPIC = '/planner/path'
 MAP_QOS = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
 QUEUE_SIZE = 10
 
@@ -28,6 +29,7 @@ class PlannerNode(Node):
 
         self.create_subscription(OccupancyGrid, MAP_TOPIC, self._on_map, MAP_QOS)
         self.create_subscription(PoseStamped, GOAL_TOPIC, self._on_goal, QUEUE_SIZE)
+        self._path_publisher = self.create_publisher(Path, PATH_TOPIC, QUEUE_SIZE)
 
     def _on_map(self, message: OccupancyGrid) -> None:
         self._grid = Messages.to_grid(message)
@@ -39,7 +41,7 @@ class PlannerNode(Node):
         if start is None:
             return
         waypoints = self._plan(self._grid, start, Messages.position(goal.pose))
-        self.get_logger().info(f'Planned {len(waypoints)} waypoints')
+        self._path_publisher.publish(Messages.to_path(goal, waypoints))
 
     def _has_map(self) -> bool:
         if self._grid is None:
