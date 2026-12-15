@@ -1,4 +1,3 @@
-import time
 from functools import partial
 from typing import TYPE_CHECKING
 
@@ -59,6 +58,4 @@ class TakingOffHandler(FlightStateHandler):
             return
 
         node.get_logger().info(f'Reached take-off altitude: {altitude:.2f} m')
-        node.get_logger().info(f'Hovering for {node.HOVER_DURATION:.1f} seconds')
-        node.hover_started_at = time.monotonic()
-        node.state = FlightState.HOVERING
+        node.state = FlightState.REQUEST_PATH
