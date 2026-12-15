@@ -1,0 +1,36 @@
+name: unit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  image:
+    uses: ./.github/workflows/image.yml
+    permissions:
+      contents: read
+      packages: write
+
+  unit:
+    needs: image
+    runs-on: ubuntu-22.04
+    container:
+      image: ${{ needs.image.outputs.name }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: src/fpv_coursework
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run unit tests
+        run: |
+          source /opt/ros/humble/setup.bash
+          python3 -m pytest test -q -m "not linter" || [ $? -eq 5 ]
