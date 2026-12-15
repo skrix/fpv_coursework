@@ -1,3 +1,31 @@
+# colcon / ROS 2 build output
 build/
 install/
 log/
+
+# ArduPilot SITL artifacts
+eeprom.bin
+mav.parm
+mav_*.parm
+mav.tlog
+mav.tlog.raw
+*.tlog
+*.tlog.raw
+terrain/
+logs/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Coverage and report output
+.coverage
+report_figures/
