@@ -6,7 +6,7 @@ if TYPE_CHECKING:
 
 
 class FlightStateHandler(ABC):
-    
+
     @abstractmethod
-    def handle(self, node: "FlightTestNode") -> None:
+    def handle(self, node: 'FlightTestNode') -> None:
         pass

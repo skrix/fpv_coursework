@@ -5,11 +5,12 @@ import rclpy
 from .flight_state import FlightState
 from .flight_test_node import FlightTestNode
 
+
 def main(args=None):
     rclpy.init(args=args)
 
     node = FlightTestNode()
-    
+
     try:
         while (
             rclpy.ok()
@@ -22,10 +23,10 @@ def main(args=None):
         pass
     finally:
         node.destroy_node()
-        
+
         if rclpy.ok():
             rclpy.shutdown()
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()
