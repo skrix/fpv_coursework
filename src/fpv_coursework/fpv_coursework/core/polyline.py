@@ -30,12 +30,37 @@ class Polyline:
                 return self._point_between(start, end, self._fraction(index, progress_m))
         return self.end
 
+    def progress(self, position: Point) -> float:
+        _, progress_m = self._closest(position)
+        return progress_m
+
+    def _closest(self, position: Point) -> tuple[float, float]:
+        candidates = (self._closest_on(index, position) for index in range(len(self._segments)))
+        return min(candidates, default=(math.dist(position, self.end), 0.0))
+
+    def _closest_on(self, index: int, position: Point) -> tuple[float, float]:
+        start, end = self._segments[index]
+        fraction = self._closest_fraction(position, start, end)
+        gap_m = math.dist(position, self._point_between(start, end, fraction))
+        return gap_m, self._lengths_m[index] + fraction * self._segment_length_m(index)
+
     def _fraction(self, index: int, progress_m: float) -> float:
         length_m = self._segment_length_m(index)
         return (progress_m - self._lengths_m[index]) / length_m if length_m else 0.0
 
     def _segment_length_m(self, index: int) -> float:
         return self._lengths_m[index + 1] - self._lengths_m[index]
+
+    @staticmethod
+    def _closest_fraction(position: Point, start: Point, end: Point) -> float:
+        x, y = position
+        x0, y0 = start
+        x1, y1 = end
+        dx, dy = x1 - x0, y1 - y0
+        length_squared = dx * dx + dy * dy
+        if length_squared == 0:
+            return 0.0
+        return min(1.0, max(0.0, ((x - x0) * dx + (y - y0) * dy) / length_squared))
 
     @staticmethod
     def _point_between(start: Point, end: Point, fraction: float) -> Point:
