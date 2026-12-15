@@ -67,8 +67,15 @@ class AStar(Algorithm):
         row, col = cell
         for d_row, d_col in MOVES:
             neighbour = (row + d_row, col + d_col)
-            if grid.is_free(neighbour):
+            if grid.is_free(neighbour) and self._corners_free(grid, cell, d_row, d_col):
                 yield neighbour, self._step_cost(d_row, d_col)
+
+    @staticmethod
+    def _corners_free(grid: Grid, cell: Cell, d_row: int, d_col: int) -> bool:
+        if not (d_row and d_col):
+            return True
+        row, col = cell
+        return grid.is_free((row + d_row, col)) and grid.is_free((row, col + d_col))
 
     @staticmethod
     def _step_cost(d_row: int, d_col: int) -> float:
