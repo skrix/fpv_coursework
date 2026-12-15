@@ -7,6 +7,8 @@ class FlightState(Enum):
     SETTING_GUIDED = auto()
     ARMING = auto()
     TAKING_OFF = auto()
+    REQUEST_PATH = auto()
+    FOLLOWING_PATH = auto()
     HOVERING = auto()
     FLYING = auto()
     LANDING = auto()
