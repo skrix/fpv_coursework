@@ -4,6 +4,7 @@ from typing import Sequence
 import numpy as np
 
 Cell = tuple[int, int]
+Point = tuple[float, float]
 
 OCCUPIED_THRESHOLD = 50
 
