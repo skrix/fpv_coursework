@@ -1,10 +1,10 @@
 import math
 from typing import TYPE_CHECKING
 
+from geometry_msgs.msg import TwistStamped
+
 from ..flight_state import FlightState
 from .handler import FlightStateHandler
-
-from geometry_msgs.msg import TwistStamped
 
 if TYPE_CHECKING:
     from ..flight_test_node import FlightTestNode

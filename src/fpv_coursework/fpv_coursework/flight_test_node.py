@@ -1,10 +1,8 @@
-from rclpy.node import Node
-
-from nav_msgs.msg import Odometry
-from std_srvs.srv import Trigger
-
 from ardupilot_msgs.msg import Status
 from ardupilot_msgs.srv import ArmMotors, ModeSwitch, Takeoff
+from nav_msgs.msg import Odometry
+from rclpy.node import Node
+from std_srvs.srv import Trigger
 
 from .flight_state import FlightState
 from .handlers import HANDLERS
