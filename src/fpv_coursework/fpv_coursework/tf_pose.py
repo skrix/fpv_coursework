@@ -16,6 +16,9 @@ class TfPose:
         self._buffer = Buffer()
         self._listener = TransformListener(self._buffer, node)
 
+    def available(self) -> bool:
+        return self._buffer.can_transform(self._map_frame, self._base_frame, Time())
+
     def position(self) -> Point | None:
         try:
             transform = self._buffer.lookup_transform(self._map_frame, self._base_frame, Time())

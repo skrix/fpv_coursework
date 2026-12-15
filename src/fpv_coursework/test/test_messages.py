@@ -1,6 +1,7 @@
 from fpv_coursework.messages import Messages
 from geometry_msgs.msg import Pose, PoseStamped
-from nav_msgs.msg import OccupancyGrid
+from nav_msgs.msg import OccupancyGrid, Path
+from std_msgs.msg import Header
 
 
 def test_to_grid_reads_map_layout_and_cells():
@@ -40,3 +41,28 @@ def test_to_path_keeps_goal_header_and_altitude():
 
 def test_to_path_without_waypoints_is_empty():
     assert Messages.to_path(PoseStamped(), []).poses == []
+
+
+def test_to_goal_places_target_at_altitude():
+    header = Header(frame_id='map')
+    goal = Messages.to_goal(header, (1.5, -2.0), 2.0)
+    assert goal.header == header
+    position = goal.pose.position
+    assert (position.x, position.y, position.z) == (1.5, -2.0, 2.0)
+
+
+def test_to_points_reads_path_positions():
+    path = Messages.to_path(PoseStamped(), [(0.0, 1.0), (2.0, 3.0)])
+    assert Messages.to_points(path) == [(0.0, 1.0), (2.0, 3.0)]
+
+
+def test_to_points_of_empty_path_is_empty():
+    assert Messages.to_points(Path()) == []
+
+
+def test_to_twist_sets_horizontal_velocity_only():
+    header = Header(frame_id='map')
+    twist = Messages.to_twist(header, (0.3, -0.4))
+    assert twist.header == header
+    linear = twist.twist.linear
+    assert (linear.x, linear.y, linear.z) == (0.3, -0.4, 0.0)

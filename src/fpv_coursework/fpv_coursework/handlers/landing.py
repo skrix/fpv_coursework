@@ -5,19 +5,19 @@ from ..flight_state import FlightState
 from .handler import FlightStateHandler
 
 if TYPE_CHECKING:
-    from ..flight_test_node import FlightTestNode
+    from ..mission_node import MissionNode
 
 
 class LandingHandler(FlightStateHandler):
 
-    def handle(self, node: 'FlightTestNode') -> None:
+    def handle(self, node: 'MissionNode') -> None:
         if not node.request_in_progress:
             node.call_mode_switch(
                 node.LAND_MODE,
                 partial(self.land_mode_callback, node),
             )
 
-    def land_mode_callback(self, node: 'FlightTestNode', future) -> None:
+    def land_mode_callback(self, node: 'MissionNode', future) -> None:
         node.request_in_progress = False
 
         try:
