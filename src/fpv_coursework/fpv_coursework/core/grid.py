@@ -33,6 +33,12 @@ class Grid:
         row = math.floor((y - self.origin_y) / self.resolution)
         return row, col
 
+    def cell_to_world(self, cell: Cell) -> tuple[float, float]:
+        row, col = cell
+        x = self.origin_x + (col + 0.5) * self.resolution
+        y = self.origin_y + (row + 0.5) * self.resolution
+        return x, y
+
     def in_bounds(self, cell: Cell) -> bool:
         row, col = cell
         return 0 <= row < self.height and 0 <= col < self.width
