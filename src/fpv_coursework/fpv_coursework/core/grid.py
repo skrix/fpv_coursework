@@ -1,3 +1,4 @@
+import math
 from typing import Sequence
 
 import numpy as np
@@ -26,6 +27,11 @@ class Grid:
         self.origin_y = origin_y
         self.data = values.reshape(height, width).copy()
         self.blocked = self.data >= occupied_threshold
+
+    def world_to_cell(self, x: float, y: float) -> Cell:
+        col = math.floor((x - self.origin_x) / self.resolution)
+        row = math.floor((y - self.origin_y) / self.resolution)
+        return row, col
 
     def in_bounds(self, cell: Cell) -> bool:
         row, col = cell
