@@ -1,6 +1,5 @@
 from ..flight_state import FlightState
 from .arming import ArmingHandler
-from .flying import FlyingHandler
 from .following_path import FollowingPathHandler
 from .handler import FlightStateHandler
 from .hovering import HoveringHandler
@@ -21,7 +20,6 @@ HANDLERS: dict[FlightState, FlightStateHandler] = {
     FlightState.REQUEST_PATH: RequestPathHandler(),
     FlightState.FOLLOWING_PATH: FollowingPathHandler(),
     FlightState.HOVERING: HoveringHandler(),
-    FlightState.FLYING: FlyingHandler(),
     FlightState.LANDING: LandingHandler(),
     FlightState.WAITING_FOR_LANDING: WaitingForLandingHandler(),
 }
