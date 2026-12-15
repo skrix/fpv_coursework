@@ -5,6 +5,7 @@ import rclpy
 from .flight_state import FlightState
 from .flight_test_node import FlightTestNode
 
+
 def main(args=None):
     rclpy.init(args=args)
 

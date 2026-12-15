@@ -9,13 +9,13 @@ from ardupilot_msgs.srv import ArmMotors, ModeSwitch, Takeoff
 from .flight_state import FlightState
 from .handlers import HANDLERS
 
+
 class FlightTestNode(Node):
     GUIDED_MODE = 4
     LAND_MODE = 9
 
     TAKEOFF_ALTITUDE = 2.0
     HOVER_DURATION = 10.0
-
 
     def __init__(self):
         super().__init__("flight_test")
@@ -68,14 +68,11 @@ class FlightTestNode(Node):
         self.get_logger().info("Flight test node started")
         self.get_logger().info("Waiting for ArduPilot and ROS services...")
 
-
     def status_callback(self, message):
         self.status = message
 
-
     def odometry_callback(self, message):
         self.odometry = message
-
 
     def services_ready(self):
         return (
@@ -85,12 +82,10 @@ class FlightTestNode(Node):
             and self.takeoff_client.service_is_ready()
         )
 
-
     def control_loop(self):
         handler = self._handlers.get(self.state)
         if handler is not None:
             handler.handle(self)
-
 
     def call_mode_switch(self, mode, callback):
         self.request_in_progress = True
@@ -102,7 +97,6 @@ class FlightTestNode(Node):
         future.add_done_callback(callback)
 
         self.get_logger().info(f"Requesting flight mode {mode}")
-
 
     def fail(self, message):
         self.get_logger().error(message)
