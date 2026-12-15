@@ -34,6 +34,13 @@ class Polyline:
         _, progress_m = self._closest(position)
         return progress_m
 
+    def ahead_of(self, position: Point, distance_m: float) -> Point:
+        return self.point_at(self.progress(position) + distance_m)
+
+    def remaining_m(self, position: Point) -> float:
+        gap_m, progress_m = self._closest(position)
+        return gap_m + self.length_m - progress_m
+
     def _closest(self, position: Point) -> tuple[float, float]:
         candidates = (self._closest_on(index, position) for index in range(len(self._segments)))
         return min(candidates, default=(math.dist(position, self.end), 0.0))
