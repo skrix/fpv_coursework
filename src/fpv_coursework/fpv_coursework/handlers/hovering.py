@@ -9,19 +9,19 @@ if TYPE_CHECKING:
 
 
 class HoveringHandler(FlightStateHandler):
-    def handle(self, node: "FlightTestNode") -> None:
+    def handle(self, node: 'FlightTestNode') -> None:
         if node.status is None or not node.status.armed:
-            node.fail("Drone disarmed unexpectedly during flight")
+            node.fail('Drone disarmed unexpectedly during flight')
             return
 
         if node.odometry is not None:
             altitude = node.odometry.pose.pose.position.z
             node.get_logger().debug(
-                f"Gazebo altitude: {altitude:.2f} m"
+                f'Gazebo altitude: {altitude:.2f} m'
             )
 
         elapsed = time.monotonic() - node.hover_started_at
 
         if elapsed >= node.HOVER_DURATION:
-            node.get_logger().info("Hover completed, starting flying")
+            node.get_logger().info('Hover completed, starting flying')
             node.state = FlightState.FLYING

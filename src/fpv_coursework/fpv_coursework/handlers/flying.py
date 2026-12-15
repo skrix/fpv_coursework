@@ -25,12 +25,12 @@ class FlyingHandler(FlightStateHandler):
         self.target_x = None
         self.target_y = None
 
-    def handle(self, node: "FlightTestNode") -> None:
+    def handle(self, node: 'FlightTestNode') -> None:
         if self.publisher is None:
-            self.publisher = node.create_publisher(TwistStamped, "/ap/v1/cmd_vel", 10)
+            self.publisher = node.create_publisher(TwistStamped, '/ap/v1/cmd_vel', 10)
 
         if node.status is None or not node.status.armed:
-            node.fail("Drone disarmed unexpectedly during flight")
+            node.fail('Drone disarmed unexpectedly during flight')
             return
 
         if node.odometry is not None:
@@ -44,20 +44,20 @@ class FlyingHandler(FlightStateHandler):
             distance = math.sqrt(dx**2 + dy**2)
 
             node.get_logger().info(
-                f"Gazebo position: ({pos_x:.2f}; {pos_y:.2f})"
+                f'Gazebo position: ({pos_x:.2f}; {pos_y:.2f})'
             )
             node.get_logger().info(
-                f"(dx; dy; distance): ({dx:.2f}; {dy:.2f}; {distance:.2f})"
+                f'(dx; dy; distance): ({dx:.2f}; {dy:.2f}; {distance:.2f})'
             )
 
         target_reached = (self.calc_delta(pos_x, pos_y, self.target_x, self.target_y) < 0.1)
 
         if target_reached:
-            node.get_logger().info("Flight completed, starting landing")
+            node.get_logger().info('Flight completed, starting landing')
             node.state = FlightState.LANDING
 
         msg = TwistStamped()
-        msg.header.frame_id = "map"
+        msg.header.frame_id = 'map'
         msg.twist.linear.x = 0.5 * dx / distance
         msg.twist.linear.y = 0.5 * dy / distance
         self.publisher.publish(msg)

@@ -18,7 +18,7 @@ class FlightTestNode(Node):
     HOVER_DURATION = 10.0
 
     def __init__(self):
-        super().__init__("flight_test")
+        super().__init__('flight_test')
 
         self.state = FlightState.WAITING_FOR_SYSTEM
         self.request_in_progress = False
@@ -31,42 +31,42 @@ class FlightTestNode(Node):
 
         self.status_subscription = self.create_subscription(
             Status,
-            "/ap/v1/status",
+            '/ap/v1/status',
             self.status_callback,
             10,
         )
 
         self.odometry_subscription = self.create_subscription(
             Odometry,
-            "/odometry",
+            '/odometry',
             self.odometry_callback,
             10,
         )
 
         self.prearm_client = self.create_client(
             Trigger,
-            "/ap/v1/prearm_check",
+            '/ap/v1/prearm_check',
         )
 
         self.mode_client = self.create_client(
             ModeSwitch,
-            "/ap/v1/mode_switch",
+            '/ap/v1/mode_switch',
         )
 
         self.arm_client = self.create_client(
             ArmMotors,
-            "/ap/v1/arm_motors",
+            '/ap/v1/arm_motors',
         )
 
         self.takeoff_client = self.create_client(
             Takeoff,
-            "/ap/v1/experimental/takeoff",
+            '/ap/v1/experimental/takeoff',
         )
 
         self.timer = self.create_timer(0.2, self.control_loop)
 
-        self.get_logger().info("Flight test node started")
-        self.get_logger().info("Waiting for ArduPilot and ROS services...")
+        self.get_logger().info('Flight test node started')
+        self.get_logger().info('Waiting for ArduPilot and ROS services...')
 
     def status_callback(self, message):
         self.status = message
@@ -96,7 +96,7 @@ class FlightTestNode(Node):
         future = self.mode_client.call_async(request)
         future.add_done_callback(callback)
 
-        self.get_logger().info(f"Requesting flight mode {mode}")
+        self.get_logger().info(f'Requesting flight mode {mode}')
 
     def fail(self, message):
         self.get_logger().error(message)
