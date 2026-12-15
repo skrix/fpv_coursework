@@ -3,14 +3,17 @@ import os
 from ament_index_python.packages import get_package_share_directory
 from ardupilot_msgs.msg import Status
 from ardupilot_msgs.srv import ArmMotors, ModeSwitch, Takeoff
-from geometry_msgs.msg import PoseStamped
+from geometry_msgs.msg import PoseStamped, TwistStamped
 from nav_msgs.msg import Odometry, Path
 from rclpy.node import Node
 from std_msgs.msg import Header
 from std_srvs.srv import Trigger
 
+from .core.carrot import Carrot
 from .core.config import Config
 from .core.grid import Point
+from .core.linear_slowdown import LinearSlowdown
+from .core.path_follower import PathFollower, Velocity
 from .core.route import Route
 from .flight_state import FlightState
 from .handlers import HANDLERS
@@ -34,6 +37,8 @@ class MissionNode(Node):
         self.takeoff_altitude_m = self.declare_parameter('takeoff_altitude_m', 2.0).value
         self.map_frame = self.declare_parameter('map_frame', 'map').value
         base_frame = self.declare_parameter('base_frame', 'base_link').value
+        lookahead_m = self.declare_parameter('lookahead_m', 0.5).value
+        slowdown_gain = self.declare_parameter('slowdown_gain', 0.8).value
         control_rate_hz = self.declare_parameter('control_rate_hz', 10.0).value
 
         self.state = FlightState.WAITING_FOR_SYSTEM
@@ -47,6 +52,10 @@ class MissionNode(Node):
         self.pose = TfPose(self, self.map_frame, base_frame)
         self.goal: PoseStamped | None = None
         self.planned_path: list[Point] | None = None
+        self.follower = PathFollower(
+            Carrot(lookahead_m),
+            LinearSlowdown(self.config.max_speed_mps, slowdown_gain),
+        )
 
         self._handlers = HANDLERS
 
@@ -65,6 +74,7 @@ class MissionNode(Node):
         )
 
         self.goal_publisher = self.create_publisher(PoseStamped, '/mission/goal', 10)
+        self.velocity_publisher = self.create_publisher(TwistStamped, '/ap/v1/cmd_vel', 10)
 
         self.path_subscription = self.create_subscription(
             Path,
@@ -131,6 +141,9 @@ class MissionNode(Node):
         self.planned_path = None
         self.goal_publisher.publish(self.goal)
         self.get_logger().info(f'Requesting path to ({target[0]:.2f}, {target[1]:.2f})')
+
+    def publish_velocity(self, velocity: Velocity) -> None:
+        self.velocity_publisher.publish(Messages.to_twist(self.header(), velocity))
 
     def header(self) -> Header:
         return Header(frame_id=self.map_frame, stamp=self.get_clock().now().to_msg())
