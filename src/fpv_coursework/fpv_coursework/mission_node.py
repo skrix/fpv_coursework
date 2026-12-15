@@ -17,8 +17,6 @@ PACKAGE_NAME = 'fpv_coursework'
 class MissionNode(Node):
     GUIDED_MODE = 4
     LAND_MODE = 9
-
-    TAKEOFF_ALTITUDE = 2.0
     HOVER_DURATION = 10.0
 
     def __init__(self):
@@ -27,6 +25,8 @@ class MissionNode(Node):
         default_settings = self._default_settings_file()
         settings_file = self.declare_parameter('settings_file', default_settings).value
         self.config = Config.from_file(settings_file)
+        self.takeoff_altitude_m = self.declare_parameter('takeoff_altitude_m', 2.0).value
+        control_rate_hz = self.declare_parameter('control_rate_hz', 10.0).value
 
         self.state = FlightState.WAITING_FOR_SYSTEM
         self.request_in_progress = False
@@ -71,7 +71,7 @@ class MissionNode(Node):
             '/ap/v1/experimental/takeoff',
         )
 
-        self.timer = self.create_timer(0.2, self.control_loop)
+        self.timer = self.create_timer(1.0 / control_rate_hz, self.control_loop)
 
         self.get_logger().info('Mission node started')
         self.get_logger().info('Waiting for ArduPilot and ROS services...')

@@ -21,13 +21,13 @@ class TakingOffHandler(FlightStateHandler):
         node.request_in_progress = True
 
         request = Takeoff.Request()
-        request.alt = float(node.TAKEOFF_ALTITUDE)
+        request.alt = float(node.takeoff_altitude_m)
 
         future = node.takeoff_client.call_async(request)
         future.add_done_callback(partial(self.takeoff_callback, node))
 
         node.get_logger().info(
-            f'Requesting takeoff to {node.TAKEOFF_ALTITUDE:.1f} m'
+            f'Requesting takeoff to {node.takeoff_altitude_m:.1f} m'
         )
 
     def takeoff_callback(self, node: 'MissionNode', future) -> None:
