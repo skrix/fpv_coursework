@@ -1,0 +1,35 @@
+from typing import Sequence
+
+import numpy as np
+
+Cell = tuple[int, int]
+
+OCCUPIED_THRESHOLD = 50
+
+
+class Grid:
+
+    def __init__(self, resolution: float, width: int, height: int,
+                 origin_x: float, origin_y: float, data: Sequence[int] | np.ndarray,
+                 occupied_threshold: int = OCCUPIED_THRESHOLD) -> None:
+        if resolution <= 0:
+            raise ValueError(f'resolution must be positive, got {resolution}')
+        if width <= 0 or height <= 0:
+            raise ValueError(f'size must be positive, got {width}x{height}')
+        values = np.asarray(data, dtype=np.int16)
+        if values.size != width * height:
+            raise ValueError(f'expected {width * height} cells, got {values.size}')
+        self.resolution = resolution
+        self.width = width
+        self.height = height
+        self.origin_x = origin_x
+        self.origin_y = origin_y
+        self.data = values.reshape(height, width).copy()
+        self.blocked = self.data >= occupied_threshold
+
+    def in_bounds(self, cell: Cell) -> bool:
+        row, col = cell
+        return 0 <= row < self.height and 0 <= col < self.width
+
+    def is_free(self, cell: Cell) -> bool:
+        return self.in_bounds(cell) and not bool(self.blocked[cell])
