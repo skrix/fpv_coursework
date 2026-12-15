@@ -4,13 +4,6 @@ from pathlib import Path
 from fpv_coursework.core.config import Config
 import pytest
 
-SETTINGS_PATH = Path(__file__).parents[1] / 'config' / 'settings.json'
-
-
-@pytest.fixture
-def config() -> Config:
-    return Config.from_file(SETTINGS_PATH)
-
 
 def test_loads_variant_settings(config):
     assert config.route_waypoints == (
@@ -27,8 +20,8 @@ def test_loads_variant_settings(config):
     assert config.study_values == pytest.approx((0.10, 0.20, 0.40))
 
 
-def test_accepts_string_path(config):
-    assert Config.from_file(str(SETTINGS_PATH)) == config
+def test_accepts_pathlib_path(config, settings_path):
+    assert Config.from_file(Path(settings_path)) == config
 
 
 def test_tolerance_override_keeps_other_fields(config):
