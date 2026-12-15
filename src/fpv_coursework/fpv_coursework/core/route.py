@@ -9,10 +9,28 @@ class Route:
         if not targets:
             raise ValueError('route needs at least one target')
         self.targets = tuple(targets)
+        self._index = 0
 
     @classmethod
     def from_offsets(cls, start: Point, offsets: Sequence[Point], sign: Point) -> 'Route':
         return cls([cls._target(start, offset, sign) for offset in offsets])
+
+    @property
+    def index(self) -> int:
+        return self._index
+
+    @property
+    def current(self) -> Point:
+        if self.done:
+            raise IndexError('route is done')
+        return self.targets[self._index]
+
+    @property
+    def done(self) -> bool:
+        return self._index >= len(self.targets)
+
+    def advance(self) -> None:
+        self._index += 1
 
     @staticmethod
     def _target(start: Point, offset: Point, sign: Point) -> Point:
