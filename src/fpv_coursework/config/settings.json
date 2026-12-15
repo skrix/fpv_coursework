@@ -1,7 +1,5 @@
 {
-  "variant": 52,
   "route": {
-    "code": "R10",
     "offset_sign": {"x": 1.0, "y": -1.0},
     "waypoints": [
       {"dx": 5.2, "dy": 1.4},
