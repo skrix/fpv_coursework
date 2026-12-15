@@ -7,7 +7,7 @@ from ..flight_state import FlightState
 from .handler import FlightStateHandler
 
 if TYPE_CHECKING:
-    from ..flight_test_node import FlightTestNode
+    from ..mission_node import MissionNode
 
 
 class FlyingHandler(FlightStateHandler):
@@ -24,7 +24,7 @@ class FlyingHandler(FlightStateHandler):
         self.target_x = None
         self.target_y = None
 
-    def handle(self, node: 'FlightTestNode') -> None:
+    def handle(self, node: 'MissionNode') -> None:
         if self.publisher is None:
             self.publisher = node.create_publisher(TwistStamped, '/ap/v1/cmd_vel', 10)
 

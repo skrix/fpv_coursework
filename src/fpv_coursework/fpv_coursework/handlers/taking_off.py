@@ -8,16 +8,16 @@ from ..flight_state import FlightState
 from .handler import FlightStateHandler
 
 if TYPE_CHECKING:
-    from ..flight_test_node import FlightTestNode
+    from ..mission_node import MissionNode
 
 
 class TakingOffHandler(FlightStateHandler):
 
-    def handle(self, node: 'FlightTestNode') -> None:
+    def handle(self, node: 'MissionNode') -> None:
         if not node.request_in_progress:
             self.call_takeoff(node)
 
-    def call_takeoff(self, node: 'FlightTestNode') -> None:
+    def call_takeoff(self, node: 'MissionNode') -> None:
         node.request_in_progress = True
 
         request = Takeoff.Request()
@@ -30,7 +30,7 @@ class TakingOffHandler(FlightStateHandler):
             f'Requesting takeoff to {node.TAKEOFF_ALTITUDE:.1f} m'
         )
 
-    def takeoff_callback(self, node: 'FlightTestNode', future) -> None:
+    def takeoff_callback(self, node: 'MissionNode', future) -> None:
         node.request_in_progress = False
 
         try:

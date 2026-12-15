@@ -5,11 +5,11 @@ from ..flight_state import FlightState
 from .handler import FlightStateHandler
 
 if TYPE_CHECKING:
-    from ..flight_test_node import FlightTestNode
+    from ..mission_node import MissionNode
 
 
 class HoveringHandler(FlightStateHandler):
-    def handle(self, node: 'FlightTestNode') -> None:
+    def handle(self, node: 'MissionNode') -> None:
         if node.status is None or not node.status.armed:
             node.fail('Drone disarmed unexpectedly during flight')
             return

@@ -4,12 +4,12 @@ from ..flight_state import FlightState
 from .handler import FlightStateHandler
 
 if TYPE_CHECKING:
-    from ..flight_test_node import FlightTestNode
+    from ..mission_node import MissionNode
 
 
 class WaitingForLandingHandler(FlightStateHandler):
 
-    def handle(self, node: 'FlightTestNode') -> None:
+    def handle(self, node: 'MissionNode') -> None:
         if node.status is None:
             return
 
@@ -23,4 +23,4 @@ class WaitingForLandingHandler(FlightStateHandler):
             )
 
         node.state = FlightState.FINISHED
-        node.get_logger().info('Flight test completed successfully')
+        node.get_logger().info('Mission completed successfully')

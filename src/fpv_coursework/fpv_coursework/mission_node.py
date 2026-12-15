@@ -8,7 +8,7 @@ from .flight_state import FlightState
 from .handlers import HANDLERS
 
 
-class FlightTestNode(Node):
+class MissionNode(Node):
     GUIDED_MODE = 4
     LAND_MODE = 9
 
@@ -16,7 +16,7 @@ class FlightTestNode(Node):
     HOVER_DURATION = 10.0
 
     def __init__(self):
-        super().__init__('flight_test')
+        super().__init__('mission_node')
 
         self.state = FlightState.WAITING_FOR_SYSTEM
         self.request_in_progress = False
@@ -63,7 +63,7 @@ class FlightTestNode(Node):
 
         self.timer = self.create_timer(0.2, self.control_loop)
 
-        self.get_logger().info('Flight test node started')
+        self.get_logger().info('Mission node started')
         self.get_logger().info('Waiting for ArduPilot and ROS services...')
 
     def status_callback(self, message):
