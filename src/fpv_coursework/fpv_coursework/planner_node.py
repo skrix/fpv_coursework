@@ -1,5 +1,6 @@
 from geometry_msgs.msg import PoseStamped
 from nav_msgs.msg import OccupancyGrid, Path
+import rclpy
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile
 
@@ -62,3 +63,16 @@ class PlannerNode(Node):
             self.get_logger().warn(f'No path from {start} to {target}')
             return []
         return waypoints
+
+
+def main(args=None) -> None:
+    rclpy.init(args=args)
+    node = PlannerNode()
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        node.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()
