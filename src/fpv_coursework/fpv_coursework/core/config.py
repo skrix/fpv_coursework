@@ -2,7 +2,7 @@ from dataclasses import dataclass
 import json
 from pathlib import Path
 
-Point = tuple[float, float]
+from .grid import Point
 
 MIN_WAYPOINTS = 4
 MIN_SAFETY_MARGIN_M = 0.3

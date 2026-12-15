@@ -1,0 +1,42 @@
+from fpv_coursework.messages import Messages
+from geometry_msgs.msg import Pose, PoseStamped
+from nav_msgs.msg import OccupancyGrid
+
+
+def test_to_grid_reads_map_layout_and_cells():
+    message = OccupancyGrid()
+    message.info.resolution = 0.5
+    message.info.width = 3
+    message.info.height = 2
+    message.info.origin.position.x = -1.0
+    message.info.origin.position.y = 2.0
+    message.data = [0, 100, 0, 0, 0, 0]
+    grid = Messages.to_grid(message)
+    assert (grid.resolution, grid.width, grid.height) == (0.5, 3, 2)
+    assert (grid.origin_x, grid.origin_y) == (-1.0, 2.0)
+    assert grid.is_free((0, 0))
+    assert not grid.is_free((0, 1))
+
+
+def test_position_is_pose_x_and_y():
+    pose = Pose()
+    pose.position.x = 1.5
+    pose.position.y = -2.0
+    pose.position.z = 3.0
+    assert Messages.position(pose) == (1.5, -2.0)
+
+
+def test_to_path_keeps_goal_header_and_altitude():
+    goal = PoseStamped()
+    goal.header.frame_id = 'map'
+    goal.header.stamp.sec = 7
+    goal.pose.position.z = 2.0
+    path = Messages.to_path(goal, [(0.0, 1.0), (2.0, 3.0)])
+    assert path.header == goal.header
+    assert all(pose.header == goal.header for pose in path.poses)
+    positions = [pose.pose.position for pose in path.poses]
+    assert [(p.x, p.y, p.z) for p in positions] == [(0.0, 1.0, 2.0), (2.0, 3.0, 2.0)]
+
+
+def test_to_path_without_waypoints_is_empty():
+    assert Messages.to_path(PoseStamped(), []).poses == []
