@@ -26,7 +26,6 @@ PACKAGE_NAME = 'fpv_coursework'
 class MissionNode(Node):
     GUIDED_MODE = 4
     LAND_MODE = 9
-    HOVER_DURATION = 10.0
 
     def __init__(self):
         super().__init__('mission_node')
@@ -47,7 +46,6 @@ class MissionNode(Node):
 
         self.status = None
         self.odometry = None
-        self.hover_started_at = None
         self.route: Route | None = None
         self.pose = TfPose(self, self.map_frame, base_frame)
         self.goal: PoseStamped | None = None
