@@ -1,3 +1,4 @@
+import math
 from typing import Sequence
 
 from .grid import Point
@@ -31,6 +32,12 @@ class Route:
 
     def advance(self) -> None:
         self._index += 1
+
+    def distance(self, position: Point) -> float:
+        return math.dist(position, self.current)
+
+    def reached(self, position: Point, tolerance_m: float) -> bool:
+        return self.distance(position) <= tolerance_m
 
     @staticmethod
     def _target(start: Point, offset: Point, sign: Point) -> Point:
