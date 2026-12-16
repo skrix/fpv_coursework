@@ -5,6 +5,7 @@ from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile
 
 from .core.a_star import AStar
+from .core.blockage import Blockage
 from .core.circle_inflation import CircleInflation
 from .core.config import Config
 from .core.grid import Grid, Point
@@ -32,11 +33,13 @@ class PlannerNode(Node):
         base_frame = self.declare_parameter('base_frame', 'base_link').value
         start_snap_m = self.declare_parameter('start_snap_m', 1.0).value
         goal_snap_m = self.declare_parameter('goal_snap_m', 0.5).value
+        blockage_margin_m = self.declare_parameter('blockage_margin_m', 0.5).value
 
         self._grid: Grid | None = None
         self._goal: PoseStamped | None = None
         self._path: list[Point] = []
         self._inflation = CircleInflation(config.safety_margin_m)
+        self._blockage_inflation = CircleInflation(blockage_margin_m)
         self._planner = Planner(AStar(), NearestFree(start_snap_m), NearestFree(goal_snap_m))
         self._pose = TfPose(self, self._map_frame, base_frame)
 
@@ -45,7 +48,9 @@ class PlannerNode(Node):
         self._path_publisher = self.create_publisher(Path, PATH_TOPIC, QUEUE_SIZE)
 
     def _on_map(self, message: OccupancyGrid) -> None:
-        self._grid = self._inflation.apply(Messages.to_grid(message))
+        grid = Messages.to_grid(message)
+        self._grid = self._inflation.apply(grid)
+        self._replan_if_blocked(grid)
 
     def _on_goal(self, goal: PoseStamped) -> None:
         if not self._has_map() or not self._in_map_frame(goal):
@@ -59,6 +64,19 @@ class PlannerNode(Node):
             return
         self._path = self._plan(self._grid, start, Messages.position(self._goal.pose))
         self._path_publisher.publish(Messages.to_path(self._goal, self._path))
+
+    def _replan_if_blocked(self, grid: Grid) -> None:
+        if self._path_blocked(grid):
+            self.get_logger().warn('Path blocked by a map update, replanning')
+            self._plan_to_goal()
+
+    def _path_blocked(self, grid: Grid) -> bool:
+        if not self._path:
+            return False
+        position = self._pose.position()
+        if position is None:
+            return False
+        return Blockage.ahead(self._blockage_inflation.apply(grid), self._path, position)
 
     def _has_map(self) -> bool:
         if self._grid is None:
