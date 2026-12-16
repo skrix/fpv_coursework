@@ -40,7 +40,8 @@ class PlannerNode(Node):
         self._path: list[Point] = []
         self._inflation = CircleInflation(config.safety_margin_m)
         self._blockage_inflation = CircleInflation(blockage_margin_m)
-        self._planner = Planner(AStar(), NearestFree(start_snap_m), NearestFree(goal_snap_m))
+        algorithm = AStar(config.planner_weight)
+        self._planner = Planner(algorithm, NearestFree(start_snap_m), NearestFree(goal_snap_m))
         self._pose = TfPose(self, self._map_frame, base_frame)
 
         self.create_subscription(OccupancyGrid, MAP_TOPIC, self._on_map, MAP_QOS)
