@@ -10,6 +10,7 @@ class FlightState(Enum):
     REQUEST_PATH = auto()
     FOLLOWING_PATH = auto()
     LANDING = auto()
+    EMERGENCY_LANDING = auto()
     WAITING_FOR_LANDING = auto()
     FINISHED = auto()
     ERROR = auto()
