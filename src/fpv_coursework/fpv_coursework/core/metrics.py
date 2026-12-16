@@ -24,8 +24,9 @@ class Metrics:
     def running(self) -> bool:
         return self._started_s is not None and self._finished_s is None
 
-    def start(self, now_s: float) -> None:
+    def start(self, now_s: float, **settings) -> None:
         self._started_s = now_s
+        self._parameters.update(settings)
 
     def finish(self, now_s: float, failure: str | None) -> None:
         self._finished_s = now_s

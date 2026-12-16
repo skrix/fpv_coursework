@@ -89,3 +89,11 @@ def test_save_writes_summary_file(tmp_path):
     metrics.save(path)
     with open(path) as file:
         assert json.load(file) == metrics.summary()
+
+
+def test_start_settings_join_the_parameters():
+    metrics = Metrics({'planner_weight': 1.5})
+    metrics.start(0.0, waypoint_tolerance_m=0.4)
+    summary = metrics.summary()
+    assert summary['planner_weight'] == 1.5
+    assert summary['waypoint_tolerance_m'] == 0.4

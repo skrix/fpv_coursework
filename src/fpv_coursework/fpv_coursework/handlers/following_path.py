@@ -25,7 +25,7 @@ class FollowingPathHandler(FlightStateHandler):
         if position is None:
             return
 
-        if node.follower.at_end(position, node.config.waypoint_tolerance_m):
+        if node.follower.at_end(position, node.waypoint_tolerance_m):
             self.finish_waypoint(node, position)
             return
 
@@ -38,7 +38,7 @@ class FollowingPathHandler(FlightStateHandler):
         node.state = FlightState.LANDING if node.route.done else FlightState.REQUEST_PATH
 
     def report_waypoint(self, node: 'MissionNode', position: Point) -> None:
-        tolerance_m = node.config.waypoint_tolerance_m
+        tolerance_m = node.waypoint_tolerance_m
         error_m = node.route.distance(position)
         node.report('waypoint', index=node.route.index + 1, error_m=error_m)
         node.get_logger().info(
