@@ -5,7 +5,7 @@ from ardupilot_msgs.srv import ArmMotors, ModeSwitch, Takeoff
 from geometry_msgs.msg import PoseStamped, TwistStamped
 from nav_msgs.msg import Odometry, Path
 from rclpy.node import Node
-from std_msgs.msg import Header
+from std_msgs.msg import Header, String
 from std_srvs.srv import Trigger
 
 from .core.carrot import Carrot
@@ -110,6 +110,7 @@ class MissionNode(Node):
 
         self.goal_publisher = self.create_publisher(PoseStamped, '/mission/goal', 10)
         self.velocity_publisher = self.create_publisher(TwistStamped, '/ap/v1/cmd_vel', 10)
+        self.events_publisher = self.create_publisher(String, '/mission/events', 10)
 
         self.path_subscription = self.create_subscription(
             Path,
@@ -206,6 +207,9 @@ class MissionNode(Node):
         self.route.advance()
         self.follower.clear()
         self.goal = None
+
+    def report(self, event: str, **data) -> None:
+        self.events_publisher.publish(Messages.to_json({'event': event, **data}))
 
     def publish_velocity(self, velocity: Velocity) -> None:
         self.velocity_publisher.publish(Messages.to_twist(self.header(), velocity))
