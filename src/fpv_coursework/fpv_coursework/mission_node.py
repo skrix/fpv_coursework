@@ -27,6 +27,12 @@ PARAMETER_DEFAULTS = {
     'control_rate_hz': 10.0,
 }
 
+LANDING_STATES = (
+    FlightState.LANDING,
+    FlightState.EMERGENCY_LANDING,
+    FlightState.WAITING_FOR_LANDING,
+)
+
 
 class MissionNode(Node):
     GUIDED_MODE = 4
@@ -171,11 +177,15 @@ class MissionNode(Node):
 
         self.get_logger().info(f'Requesting flight mode {mode}')
 
-    def emergency(self, reason: str) -> None:
-        self.get_logger().error(f'Emergency landing: {reason}')
-        self.failure_reason = reason
-        self.state = FlightState.EMERGENCY_LANDING
+    def fail(self, reason: str) -> None:
+        if self._airborne():
+            self.get_logger().error(f'Emergency landing: {reason}')
+            self.failure_reason = reason
+            self.state = FlightState.EMERGENCY_LANDING
+        else:
+            self.get_logger().error(reason)
+            self.state = FlightState.ERROR
 
-    def fail(self, message):
-        self.get_logger().error(message)
-        self.state = FlightState.ERROR
+    def _airborne(self) -> bool:
+        flying = self.status is not None and self.status.flying
+        return flying and self.state not in LANDING_STATES
