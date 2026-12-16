@@ -18,7 +18,7 @@ class RequestPathHandler(FlightStateHandler):
             return
 
         if not node.planned_path:
-            node.emergency(f'No path to waypoint {node.route.index + 1}')
+            node.fail(f'No path to waypoint {node.route.index + 1}')
             return
 
         node.follower.set_path(node.planned_path)

@@ -1,3 +1,5 @@
+import math
+
 from ardupilot_msgs.msg import Status
 from ardupilot_msgs.srv import ArmMotors, ModeSwitch, Takeoff
 from geometry_msgs.msg import PoseStamped, TwistStamped
@@ -12,11 +14,45 @@ from .core.grid import Point
 from .core.linear_slowdown import LinearSlowdown
 from .core.path_follower import PathFollower, Velocity
 from .core.route import Route
+from .core.state_timer import StateTimer
 from .flight_state import FlightState
 from .handlers import HANDLERS
 from .messages import Messages
 from .package_files import PackageFiles
 from .tf_pose import TfPose
+
+PARAMETER_DEFAULTS = {
+    'takeoff_altitude_m': 2.0,
+    'map_frame': 'map',
+    'base_frame': 'base_link',
+    'lookahead_m': 0.5,
+    'slowdown_gain': 0.8,
+    'control_rate_hz': 10.0,
+}
+
+TIMEOUT_DEFAULTS_S = {
+    'timeout_system_s': 120.0,
+    'timeout_prearm_s': 120.0,
+    'timeout_takeoff_s': 40.0,
+    'timeout_no_path_s': 15.0,
+    'timeout_segment_s': 120.0,
+    'timeout_landing_s': 60.0,
+    'timeout_mission_s': 900.0,
+}
+
+NANOSECONDS_PER_SECOND = 1e9
+
+FLIGHT_STATES = (
+    FlightState.TAKING_OFF,
+    FlightState.REQUEST_PATH,
+    FlightState.FOLLOWING_PATH,
+)
+
+LANDING_STATES = (
+    FlightState.LANDING,
+    FlightState.EMERGENCY_LANDING,
+    FlightState.WAITING_FOR_LANDING,
+)
 
 
 class MissionNode(Node):
@@ -28,17 +64,20 @@ class MissionNode(Node):
 
         settings_file = self.declare_parameter('settings_file', PackageFiles.settings()).value
         self.config = Config.from_file(settings_file)
-        self.takeoff_altitude_m = self.declare_parameter('takeoff_altitude_m', 2.0).value
-        self.map_frame = self.declare_parameter('map_frame', 'map').value
-        base_frame = self.declare_parameter('base_frame', 'base_link').value
-        lookahead_m = self.declare_parameter('lookahead_m', 0.5).value
-        slowdown_gain = self.declare_parameter('slowdown_gain', 0.8).value
-        control_rate_hz = self.declare_parameter('control_rate_hz', 10.0).value
+        self.takeoff_altitude_m = self._declare('takeoff_altitude_m')
+        self.map_frame = self._declare('map_frame')
+        base_frame = self._declare('base_frame')
+        lookahead_m = self._declare('lookahead_m')
+        slowdown_gain = self._declare('slowdown_gain')
+        control_rate_hz = self._declare('control_rate_hz')
+        self._declare_timeouts()
 
         self.state = FlightState.WAITING_FOR_SYSTEM
         self.request_in_progress = False
         self.takeoff_accepted = False
         self.failure_reason: str | None = None
+        self._state_timer = StateTimer()
+        self._takeoff_s: float | None = None
 
         self.status = None
         self.odometry = None
@@ -102,6 +141,24 @@ class MissionNode(Node):
         self.get_logger().info('Mission node started')
         self.get_logger().info('Waiting for ArduPilot and ROS services...')
 
+    def _declare(self, name: str):
+        return self.declare_parameter(name, PARAMETER_DEFAULTS[name]).value
+
+    def _declare_timeouts(self) -> None:
+        timeouts_s = {
+            name: self.declare_parameter(name, default).value
+            for name, default in TIMEOUT_DEFAULTS_S.items()
+        }
+        self._state_limits_s = {
+            FlightState.WAITING_FOR_SYSTEM: timeouts_s['timeout_system_s'],
+            FlightState.PREARM_CHECK: timeouts_s['timeout_prearm_s'],
+            FlightState.TAKING_OFF: timeouts_s['timeout_takeoff_s'],
+            FlightState.REQUEST_PATH: timeouts_s['timeout_no_path_s'],
+            FlightState.FOLLOWING_PATH: timeouts_s['timeout_segment_s'],
+            **dict.fromkeys(LANDING_STATES, timeouts_s['timeout_landing_s']),
+        }
+        self._mission_limit_s = timeouts_s['timeout_mission_s']
+
     def status_callback(self, message):
         self.status = message
 
@@ -144,9 +201,32 @@ class MissionNode(Node):
         return Header(frame_id=self.map_frame, stamp=self.get_clock().now().to_msg())
 
     def control_loop(self):
+        reason = self._timeout_reason(self._now_s())
+        if reason is not None:
+            self.fail(reason)
+            return
+
         handler = self._handlers.get(self.state)
         if handler is not None:
             handler.handle(self)
+
+    def _timeout_reason(self, now_s: float) -> str | None:
+        self._state_timer.update(self.state, now_s)
+        if self.state == FlightState.TAKING_OFF and self._takeoff_s is None:
+            self._takeoff_s = now_s
+
+        state_s = self._state_timer.elapsed_s(now_s)
+        if state_s > self._state_limits_s.get(self.state, math.inf):
+            return f'{self.state.name} timed out after {state_s:.0f} s'
+
+        if self.state in FLIGHT_STATES and self._takeoff_s is not None:
+            mission_s = now_s - self._takeoff_s
+            if mission_s > self._mission_limit_s:
+                return f'Mission timed out after {mission_s:.0f} s'
+        return None
+
+    def _now_s(self) -> float:
+        return self.get_clock().now().nanoseconds / NANOSECONDS_PER_SECOND
 
     def call_mode_switch(self, mode, callback):
         self.request_in_progress = True
@@ -159,11 +239,15 @@ class MissionNode(Node):
 
         self.get_logger().info(f'Requesting flight mode {mode}')
 
-    def emergency(self, reason: str) -> None:
-        self.get_logger().error(f'Emergency landing: {reason}')
-        self.failure_reason = reason
-        self.state = FlightState.EMERGENCY_LANDING
+    def fail(self, reason: str) -> None:
+        if self._airborne():
+            self.get_logger().error(f'Emergency landing: {reason}')
+            self.failure_reason = reason
+            self.state = FlightState.EMERGENCY_LANDING
+        else:
+            self.get_logger().error(reason)
+            self.state = FlightState.ERROR
 
-    def fail(self, message):
-        self.get_logger().error(message)
-        self.state = FlightState.ERROR
+    def _airborne(self) -> bool:
+        flying = self.status is not None and self.status.flying
+        return flying and self.state not in LANDING_STATES
