@@ -1,6 +1,9 @@
+import json
+
 from fpv_coursework.messages import Messages
 from geometry_msgs.msg import Pose, PoseStamped
 from nav_msgs.msg import OccupancyGrid, Path
+import pytest
 from std_msgs.msg import Header
 
 
@@ -66,3 +69,14 @@ def test_to_twist_sets_horizontal_velocity_only():
     assert twist.header == header
     linear = twist.twist.linear
     assert (linear.x, linear.y, linear.z) == (0.3, -0.4, 0.0)
+
+
+def test_stamp_s_combines_seconds_and_nanoseconds():
+    header = Header()
+    header.stamp.sec, header.stamp.nanosec = 12, 500_000_000
+    assert Messages.stamp_s(header) == pytest.approx(12.5)
+
+
+def test_to_json_wraps_data_in_string():
+    message = Messages.to_json({'found': True, 'expanded': 3})
+    assert json.loads(message.data) == {'found': True, 'expanded': 3}
