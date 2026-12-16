@@ -28,5 +28,6 @@ class WaitingForLandingHandler(FlightStateHandler):
             node.fail(f'Mission failed: {node.failure_reason}')
             return
 
+        node.report('finished', failure=None)
         node.state = FlightState.FINISHED
         node.get_logger().info('Mission completed successfully')

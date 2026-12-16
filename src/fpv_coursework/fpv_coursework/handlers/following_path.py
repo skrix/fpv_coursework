@@ -40,6 +40,7 @@ class FollowingPathHandler(FlightStateHandler):
     def report_waypoint(self, node: 'MissionNode', position: Point) -> None:
         tolerance_m = node.config.waypoint_tolerance_m
         error_m = node.route.distance(position)
+        node.report('waypoint', index=node.route.index + 1, error_m=error_m)
         node.get_logger().info(
             f'Reached waypoint {node.route.index + 1} with error {error_m:.2f} m')
 

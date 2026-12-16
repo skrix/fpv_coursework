@@ -47,6 +47,7 @@ class TakingOffHandler(FlightStateHandler):
             return
 
         node.get_logger().info('Takeoff command accepted')
+        node.report('takeoff')
         node.takeoff_accepted = True
 
     def wait_for_altitude(self, node: 'MissionNode') -> None:
