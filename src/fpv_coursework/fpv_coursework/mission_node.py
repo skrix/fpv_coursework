@@ -131,6 +131,11 @@ class MissionNode(Node):
         self.goal_publisher.publish(self.goal)
         self.get_logger().info(f'Requesting path to ({target[0]:.2f}, {target[1]:.2f})')
 
+    def next_waypoint(self) -> None:
+        self.route.advance()
+        self.follower.clear()
+        self.goal = None
+
     def publish_velocity(self, velocity: Velocity) -> None:
         self.velocity_publisher.publish(Messages.to_twist(self.header(), velocity))
 

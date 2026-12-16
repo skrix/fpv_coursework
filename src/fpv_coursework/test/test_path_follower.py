@@ -71,6 +71,16 @@ def test_guidance_gets_the_path_being_followed():
     assert guidance.paths[0].points == tuple(PATH)
 
 
+@pytest.mark.parametrize('position, at_end', [((2.0, 1.9), True), ((2.0, 1.7), False)])
+def test_at_end_within_tolerance_of_last_point(position, at_end):
+    assert follower().at_end(position, 0.2) is at_end
+
+
+def test_without_path_is_never_at_end():
+    path_follower = PathFollower(FixedGuidance((0.0, 0.0)), FixedSpeed(0.5))
+    assert not path_follower.at_end((0.0, 0.0), 0.2)
+
+
 @pytest.mark.parametrize('position', [
     (0.0, 0.0), (1.0, 3.0), (2.5, -1.0), (1.9, 0.0), (-4.0, 0.5), (2.0, 1.0),
 ])

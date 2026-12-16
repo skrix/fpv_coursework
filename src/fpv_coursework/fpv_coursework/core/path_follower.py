@@ -28,6 +28,9 @@ class PathFollower:
     def clear(self) -> None:
         self._path = None
 
+    def at_end(self, position: Point, tolerance_m: float) -> bool:
+        return self._path is not None and math.dist(position, self._path.end) <= tolerance_m
+
     def command(self, position: Point) -> Velocity:
         if self._path is None:
             return STOP
