@@ -16,6 +16,11 @@ class FollowingPathHandler(FlightStateHandler):
             node.fail('Drone disarmed unexpectedly during flight')
             return
 
+        if node.has_new_path():
+            node.get_logger().info('Planner sent a new path')
+            node.state = FlightState.REQUEST_PATH
+            return
+
         position = node.pose.position()
         if position is None:
             return

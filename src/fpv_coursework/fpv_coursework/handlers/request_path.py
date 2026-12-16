@@ -14,13 +14,14 @@ class RequestPathHandler(FlightStateHandler):
             node.request_path(node.route.current)
             return
 
-        if node.planned_path is None:
+        path = node.take_path()
+        if path is None:
             return
 
-        if not node.planned_path:
+        if not path:
             node.fail(f'No path to waypoint {node.route.index + 1}')
             return
 
-        node.follower.set_path(node.planned_path)
-        node.get_logger().info(f'Following path with {len(node.planned_path)} points')
+        node.follower.set_path(path)
+        node.get_logger().info(f'Following path with {len(path)} points')
         node.state = FlightState.FOLLOWING_PATH
