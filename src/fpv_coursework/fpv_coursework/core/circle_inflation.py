@@ -1,11 +1,8 @@
-import math
-
 import numpy as np
 
+from .circle import Circle
 from .grid import Cell, Grid
 from .inflation import Inflation
-
-CELL_ROUNDING_DIGITS = 9
 
 
 class CircleInflation(Inflation):
@@ -14,17 +11,13 @@ class CircleInflation(Inflation):
         self._radius_m = radius_m
 
     def apply(self, grid: Grid) -> Grid:
-        return grid.with_blocked(self._grow(grid.blocked, self._radius_cells(grid.resolution)))
-
-    def _radius_cells(self, resolution: float) -> int:
-        cells = round(self._radius_m / resolution, CELL_ROUNDING_DIGITS)
-        return max(0, math.ceil(cells))
+        return grid.with_blocked(self._grow(grid.blocked, grid.cells_covering(self._radius_m)))
 
     @classmethod
     def _grow(cls, blocked: np.ndarray, radius_cells: int) -> np.ndarray:
         padded = np.pad(blocked, radius_cells)
         grown = np.zeros_like(blocked)
-        for offset in cls._circle_offsets(radius_cells):
+        for offset in Circle(radius_cells).offsets():
             grown |= cls._shifted(padded, offset, radius_cells, blocked.shape)
         return grown
 
@@ -35,9 +28,3 @@ class CircleInflation(Inflation):
         height, width = shape
         row, col = radius_cells + d_row, radius_cells + d_col
         return padded[row:row + height, col:col + width]
-
-    @staticmethod
-    def _circle_offsets(radius_cells: int) -> list[Cell]:
-        span = range(-radius_cells, radius_cells + 1)
-        return [(d_row, d_col) for d_row in span for d_col in span
-                if d_row * d_row + d_col * d_col <= radius_cells * radius_cells]
