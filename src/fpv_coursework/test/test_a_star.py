@@ -93,3 +93,14 @@ def test_weighted_path_is_within_weight_of_optimal(grid_from_rows):
 def test_negative_weight_is_rejected():
     with pytest.raises(ValueError):
         AStar(-1.0)
+
+
+def test_expanded_counts_closed_cells_of_last_search(grid_from_rows):
+    grid = grid_from_rows(['......'])
+    algorithm = AStar()
+    algorithm.search(grid, (0, 0), (0, 5))
+    assert algorithm.expanded == 5
+
+
+def test_no_search_has_nothing_expanded():
+    assert AStar().expanded == 0
