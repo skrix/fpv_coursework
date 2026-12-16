@@ -8,6 +8,7 @@ Point = tuple[float, float]
 
 OCCUPIED = 100
 OCCUPIED_THRESHOLD = 50
+CELL_ROUNDING_DIGITS = 9
 
 
 class Grid:
@@ -49,9 +50,18 @@ class Grid:
     def is_free(self, cell: Cell) -> bool:
         return self.in_bounds(cell) and not bool(self.blocked[cell])
 
+    def cells_covering(self, distance_m: float) -> int:
+        return max(0, math.ceil(self._cells(distance_m)))
+
+    def cells_within(self, distance_m: float) -> int:
+        return max(0, math.floor(self._cells(distance_m)))
+
     def with_blocked(self, blocked: np.ndarray) -> 'Grid':
         data = self.data.copy()
         data[blocked & ~self.blocked] = OCCUPIED
         return Grid(resolution=self.resolution, width=self.width, height=self.height,
                     origin_x=self.origin_x, origin_y=self.origin_y, data=data,
                     occupied_threshold=self._occupied_threshold)
+
+    def _cells(self, distance_m: float) -> float:
+        return round(distance_m / self.resolution, CELL_ROUNDING_DIGITS)

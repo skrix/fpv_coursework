@@ -52,3 +52,14 @@ def test_with_blocked_marks_extra_cells_occupied(grid_from_rows):
     blocked = grid.with_blocked(np.array([[True, True, False, False]]))
     assert blocked.data.tolist() == [[100, 100, 100, 0]]
     assert grid.data.tolist() == [[0, -1, 100, 0]]
+
+
+@pytest.mark.parametrize('distance_m, covering, within', [
+    (1.1, 11, 11),
+    (0.25, 3, 2),
+    (-0.5, 0, 0),
+])
+def test_distance_to_cell_count(grid_from_rows, distance_m, covering, within):
+    grid = grid_from_rows(['.'], resolution=0.1)
+    assert grid.cells_covering(distance_m) == covering
+    assert grid.cells_within(distance_m) == within

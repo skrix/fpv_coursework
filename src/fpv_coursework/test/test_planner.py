@@ -1,4 +1,5 @@
 from fpv_coursework.core.algorithm import Algorithm
+from fpv_coursework.core.nearest_free import NearestFree
 from fpv_coursework.core.planner import Planner
 import pytest
 
@@ -14,10 +15,14 @@ class RecordingAlgorithm(Algorithm):
         return self.path or [start, goal]
 
 
+def planner(algorithm, start_snap_m=0.0, goal_snap_m=0.0):
+    return Planner(algorithm, NearestFree(start_snap_m), NearestFree(goal_snap_m))
+
+
 def test_runs_algorithm_for_free_endpoints(grid_from_rows):
     grid = grid_from_rows(['....'])
     algorithm = RecordingAlgorithm()
-    assert Planner(algorithm).plan(grid, (0, 0), (0, 3)) == [(0, 0), (0, 3)]
+    assert planner(algorithm).plan(grid, (0, 0), (0, 3)) == [(0, 0), (0, 3)]
     assert algorithm.calls == [(grid, (0, 0), (0, 3))]
 
 
@@ -30,14 +35,14 @@ def test_runs_algorithm_for_free_endpoints(grid_from_rows):
 def test_blocked_or_outside_endpoints_skip_search(grid_from_rows, start, goal):
     grid = grid_from_rows(['.#..'])
     algorithm = RecordingAlgorithm()
-    assert Planner(algorithm).plan(grid, start, goal) is None
+    assert planner(algorithm).plan(grid, start, goal) is None
     assert algorithm.calls == []
 
 
 def test_route_keeps_exact_endpoints_between_cell_centres(grid_from_rows):
     grid = grid_from_rows(['....'])
     algorithm = RecordingAlgorithm(path=[(0, 0), (0, 1), (0, 2), (0, 3)])
-    route = Planner(algorithm).plan_route(grid, (0.2, 0.3), (3.7, 0.6))
+    route = planner(algorithm).plan_route(grid, (0.2, 0.3), (3.7, 0.6))
     assert route == [(0.2, 0.3), (1.5, 0.5), (2.5, 0.5), (3.7, 0.6)]
     assert algorithm.calls == [(grid, (0, 0), (0, 3))]
 
@@ -45,13 +50,33 @@ def test_route_keeps_exact_endpoints_between_cell_centres(grid_from_rows):
 def test_route_within_one_cell_is_start_and_target(grid_from_rows):
     grid = grid_from_rows(['..'])
     algorithm = RecordingAlgorithm(path=[(0, 0)])
-    route = Planner(algorithm).plan_route(grid, (0.2, 0.3), (0.8, 0.6))
+    route = planner(algorithm).plan_route(grid, (0.2, 0.3), (0.8, 0.6))
     assert route == [(0.2, 0.3), (0.8, 0.6)]
 
 
 def test_route_is_none_when_target_is_blocked(grid_from_rows):
     grid = grid_from_rows(['.#..'])
-    assert Planner(RecordingAlgorithm()).plan_route(grid, (0.5, 0.5), (1.5, 0.5)) is None
+    assert planner(RecordingAlgorithm()).plan_route(grid, (0.5, 0.5), (1.5, 0.5)) is None
+
+
+def test_blocked_start_is_snapped_but_route_starts_at_real_position(grid_from_rows):
+    grid = grid_from_rows(['#...'])
+    algorithm = RecordingAlgorithm()
+    route = planner(algorithm, start_snap_m=1.0).plan_route(grid, (0.5, 0.5), (3.5, 0.5))
+    assert algorithm.calls == [(grid, (0, 1), (0, 3))]
+    assert route == [(0.5, 0.5), (3.5, 0.5)]
+
+
+def test_snapped_goal_ends_route_at_snapped_cell(grid_from_rows):
+    grid = grid_from_rows(['...#'])
+    route = planner(RecordingAlgorithm(), goal_snap_m=1.0).plan_route(grid, (0.5, 0.5), (3.5, 0.5))
+    assert route == [(0.5, 0.5), (2.5, 0.5)]
+
+
+def test_route_is_none_when_snap_finds_no_cell(grid_from_rows):
+    grid = grid_from_rows(['##..'])
+    snapping = planner(RecordingAlgorithm(), start_snap_m=1.0)
+    assert snapping.plan_route(grid, (0.5, 0.5), (3.5, 0.5)) is None
 
 
 def test_algorithm_interface_is_abstract():

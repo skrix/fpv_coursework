@@ -1,11 +1,14 @@
 from .algorithm import Algorithm
 from .grid import Cell, Grid, Point
+from .snap import Snap
 
 
 class Planner:
 
-    def __init__(self, algorithm: Algorithm) -> None:
+    def __init__(self, algorithm: Algorithm, start_snap: Snap, goal_snap: Snap) -> None:
         self._algorithm = algorithm
+        self._start_snap = start_snap
+        self._goal_snap = goal_snap
 
     def plan(self, grid: Grid, start: Cell, goal: Cell) -> list[Cell] | None:
         if not grid.is_free(start) or not grid.is_free(goal):
@@ -13,8 +16,18 @@ class Planner:
         return self._algorithm.search(grid, start, goal)
 
     def plan_route(self, grid: Grid, start: Point, target: Point) -> list[Point] | None:
-        cells = self.plan(grid, grid.world_to_cell(*start), grid.world_to_cell(*target))
+        start_cell = self._start_snap.cell(grid, start)
+        goal_cell = self._goal_snap.cell(grid, target)
+        if start_cell is None or goal_cell is None:
+            return None
+        cells = self.plan(grid, start_cell, goal_cell)
         if cells is None:
             return None
         middle = [grid.cell_to_world(cell) for cell in cells[1:-1]]
-        return [start, *middle, target]
+        return [start, *middle, self._route_end(grid, target, goal_cell)]
+
+    @staticmethod
+    def _route_end(grid: Grid, target: Point, goal_cell: Cell) -> Point:
+        if goal_cell == grid.world_to_cell(*target):
+            return target
+        return grid.cell_to_world(goal_cell)
