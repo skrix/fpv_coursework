@@ -8,6 +8,7 @@ from .core.a_star import AStar
 from .core.circle_inflation import CircleInflation
 from .core.config import Config
 from .core.grid import Grid, Point
+from .core.nearest_free import NearestFree
 from .core.planner import Planner
 from .messages import Messages
 from .package_files import PackageFiles
@@ -32,7 +33,7 @@ class PlannerNode(Node):
 
         self._grid: Grid | None = None
         self._inflation = CircleInflation(config.safety_margin_m)
-        self._planner = Planner(AStar())
+        self._planner = Planner(AStar(), NearestFree(0.0), NearestFree(0.0))
         self._pose = TfPose(self, self._map_frame, base_frame)
 
         self.create_subscription(OccupancyGrid, MAP_TOPIC, self._on_map, MAP_QOS)
