@@ -1,6 +1,3 @@
-import os
-
-from ament_index_python.packages import get_package_share_directory
 from ardupilot_msgs.msg import Status
 from ardupilot_msgs.srv import ArmMotors, ModeSwitch, Takeoff
 from geometry_msgs.msg import PoseStamped, TwistStamped
@@ -18,9 +15,8 @@ from .core.route import Route
 from .flight_state import FlightState
 from .handlers import HANDLERS
 from .messages import Messages
+from .package_files import PackageFiles
 from .tf_pose import TfPose
-
-PACKAGE_NAME = 'fpv_coursework'
 
 
 class MissionNode(Node):
@@ -30,8 +26,7 @@ class MissionNode(Node):
     def __init__(self):
         super().__init__('mission_node')
 
-        default_settings = self._default_settings_file()
-        settings_file = self.declare_parameter('settings_file', default_settings).value
+        settings_file = self.declare_parameter('settings_file', PackageFiles.settings()).value
         self.config = Config.from_file(settings_file)
         self.takeoff_altitude_m = self.declare_parameter('takeoff_altitude_m', 2.0).value
         self.map_frame = self.declare_parameter('map_frame', 'map').value
@@ -105,10 +100,6 @@ class MissionNode(Node):
 
         self.get_logger().info('Mission node started')
         self.get_logger().info('Waiting for ArduPilot and ROS services...')
-
-    @staticmethod
-    def _default_settings_file() -> str:
-        return os.path.join(get_package_share_directory(PACKAGE_NAME), 'config', 'settings.json')
 
     def status_callback(self, message):
         self.status = message
