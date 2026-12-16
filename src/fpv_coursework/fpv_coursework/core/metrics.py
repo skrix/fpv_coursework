@@ -1,4 +1,6 @@
+import json
 import math
+import os
 from statistics import mean
 
 from .grid import Point
@@ -60,6 +62,11 @@ class Metrics:
             'mean_error_m': mean(self._errors_m) if self._errors_m else None,
             'max_error_m': max(self._errors_m, default=None),
         }
+
+    def save(self, path: str) -> None:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'w') as file:
+            json.dump(self.summary(), file, indent=2)
 
     def _mission_time_s(self) -> float | None:
         if self._started_s is None or self._finished_s is None:
