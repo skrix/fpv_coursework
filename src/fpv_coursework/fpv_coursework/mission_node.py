@@ -65,6 +65,8 @@ class MissionNode(Node):
 
         settings_file = self.declare_parameter('settings_file', PackageFiles.settings()).value
         self.config = Config.from_file(settings_file)
+        self.waypoint_tolerance_m = self.declare_parameter(
+            'waypoint_tolerance_m', self.config.waypoint_tolerance_m).value
         self.takeoff_altitude_m = self._declare('takeoff_altitude_m')
         self.map_frame = self._declare('map_frame')
         base_frame = self._declare('base_frame')
