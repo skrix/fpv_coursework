@@ -63,3 +63,33 @@ def test_no_path_through_full_wall(grid_from_rows):
 def test_start_equals_goal(grid_from_rows):
     grid = grid_from_rows(['...'])
     assert AStar().search(grid, (0, 1), (0, 1)) == [(0, 1)]
+
+
+MAZE = [
+    '......#...',
+    '.####.#.#.',
+    '.#....#.#.',
+    '.#.####.#.',
+    '..........',
+]
+
+
+@pytest.mark.parametrize('weight', [0.0, 1.0])
+def test_dijkstra_and_a_star_find_the_same_optimal_cost(grid_from_rows, weight):
+    grid = grid_from_rows(MAZE)
+    optimal = AStar().search(grid, (0, 0), (0, 9))
+    path = AStar(weight).search(grid, (0, 0), (0, 9))
+    assert path_cost(path) == pytest.approx(path_cost(optimal))
+
+
+def test_weighted_path_is_within_weight_of_optimal(grid_from_rows):
+    grid = grid_from_rows(MAZE)
+    optimal = AStar().search(grid, (0, 0), (0, 9))
+    path = AStar(1.5).search(grid, (0, 0), (0, 9))
+    assert_valid_path(grid, path, (0, 0), (0, 9))
+    assert path_cost(path) <= 1.5 * path_cost(optimal) + 1e-9
+
+
+def test_negative_weight_is_rejected():
+    with pytest.raises(ValueError):
+        AStar(-1.0)

@@ -21,7 +21,10 @@ MOVES = (
 
 class AStar(Algorithm):
 
-    def __init__(self) -> None:
+    def __init__(self, weight: float = 1.0) -> None:
+        if weight < 0.0:
+            raise ValueError(f'weight must be non-negative, got {weight}')
+        self._weight = weight
         self._goal: Cell = (0, 0)
         self._frontier: list[tuple[float, int, Cell]] = []
         self._best_cost: dict[Cell, float] = {}
@@ -60,7 +63,7 @@ class AStar(Algorithm):
             self._push(neighbour, cost)
 
     def _push(self, cell: Cell, cost: float) -> None:
-        priority = cost + self._octile_distance(cell, self._goal)
+        priority = cost + self._weight * self._octile_distance(cell, self._goal)
         heapq.heappush(self._frontier, (priority, next(self._tie_breaker), cell))
 
     def _neighbours(self, grid: Grid, cell: Cell) -> Iterator[tuple[Cell, float]]:
