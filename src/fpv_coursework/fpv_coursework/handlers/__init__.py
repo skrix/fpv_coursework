@@ -19,5 +19,6 @@ HANDLERS: dict[FlightState, FlightStateHandler] = {
     FlightState.REQUEST_PATH: RequestPathHandler(),
     FlightState.FOLLOWING_PATH: FollowingPathHandler(),
     FlightState.LANDING: LandingHandler(),
+    FlightState.EMERGENCY_LANDING: LandingHandler(),
     FlightState.WAITING_FOR_LANDING: WaitingForLandingHandler(),
 }

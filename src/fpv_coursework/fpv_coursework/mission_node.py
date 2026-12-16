@@ -38,6 +38,7 @@ class MissionNode(Node):
         self.state = FlightState.WAITING_FOR_SYSTEM
         self.request_in_progress = False
         self.takeoff_accepted = False
+        self.failure_reason: str | None = None
 
         self.status = None
         self.odometry = None
@@ -157,6 +158,11 @@ class MissionNode(Node):
         future.add_done_callback(callback)
 
         self.get_logger().info(f'Requesting flight mode {mode}')
+
+    def emergency(self, reason: str) -> None:
+        self.get_logger().error(f'Emergency landing: {reason}')
+        self.failure_reason = reason
+        self.state = FlightState.EMERGENCY_LANDING
 
     def fail(self, message):
         self.get_logger().error(message)
