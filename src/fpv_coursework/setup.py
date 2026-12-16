@@ -33,6 +33,7 @@ setup(
         'console_scripts': [
             'mission_node = fpv_coursework.main:main',
             'planner_node = fpv_coursework.planner_node:main',
+            'metrics_node = fpv_coursework.metrics_node:main',
         ],
     },
 )
