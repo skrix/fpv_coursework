@@ -9,13 +9,18 @@ class Planner:
         self._algorithm = algorithm
         self._start_snap = start_snap
         self._goal_snap = goal_snap
+        self.expanded = 0
 
     def plan(self, grid: Grid, start: Cell, goal: Cell) -> list[Cell] | None:
+        self.expanded = 0
         if not grid.is_free(start) or not grid.is_free(goal):
             return None
-        return self._algorithm.search(grid, start, goal)
+        cells = self._algorithm.search(grid, start, goal)
+        self.expanded = self._algorithm.expanded
+        return cells
 
     def plan_route(self, grid: Grid, start: Point, target: Point) -> list[Point] | None:
+        self.expanded = 0
         start_cell = self._start_snap.cell(grid, start)
         goal_cell = self._goal_snap.cell(grid, target)
         if start_cell is None or goal_cell is None:
