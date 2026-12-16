@@ -27,6 +27,22 @@ def test_runs_algorithm_for_free_endpoints(grid_from_rows):
     assert algorithm.calls == [(grid, (0, 0), (0, 3))]
 
 
+def test_records_expanded_cells_of_search(grid_from_rows):
+    algorithm = RecordingAlgorithm()
+    algorithm.expanded = 7
+    path_planner = planner(algorithm)
+    path_planner.plan(grid_from_rows(['....']), (0, 0), (0, 3))
+    assert path_planner.expanded == 7
+
+
+def test_skipped_search_expands_nothing(grid_from_rows):
+    algorithm = RecordingAlgorithm()
+    algorithm.expanded = 7
+    path_planner = planner(algorithm)
+    path_planner.plan(grid_from_rows(['.#..']), (0, 0), (0, 1))
+    assert path_planner.expanded == 0
+
+
 @pytest.mark.parametrize('start, goal', [
     ((0, 1), (0, 0)),
     ((0, 0), (0, 1)),
