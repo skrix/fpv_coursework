@@ -194,6 +194,9 @@ class MissionNode(Node):
         self.goal_publisher.publish(self.goal)
         self.get_logger().info(f'Requesting path to ({target[0]:.2f}, {target[1]:.2f})')
 
+    def has_new_path(self) -> bool:
+        return self.planned_path is not None
+
     def take_path(self) -> list[Point] | None:
         path = self.planned_path
         self.planned_path = None
