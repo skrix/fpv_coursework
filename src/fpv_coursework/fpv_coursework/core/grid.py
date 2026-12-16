@@ -6,6 +6,7 @@ import numpy as np
 Cell = tuple[int, int]
 Point = tuple[float, float]
 
+OCCUPIED = 100
 OCCUPIED_THRESHOLD = 50
 
 
@@ -27,6 +28,7 @@ class Grid:
         self.origin_x = origin_x
         self.origin_y = origin_y
         self.data = values.reshape(height, width).copy()
+        self._occupied_threshold = occupied_threshold
         self.blocked = self.data >= occupied_threshold
 
     def world_to_cell(self, x: float, y: float) -> Cell:
@@ -46,3 +48,10 @@ class Grid:
 
     def is_free(self, cell: Cell) -> bool:
         return self.in_bounds(cell) and not bool(self.blocked[cell])
+
+    def with_blocked(self, blocked: np.ndarray) -> 'Grid':
+        data = self.data.copy()
+        data[blocked & ~self.blocked] = OCCUPIED
+        return Grid(resolution=self.resolution, width=self.width, height=self.height,
+                    origin_x=self.origin_x, origin_y=self.origin_y, data=data,
+                    occupied_threshold=self._occupied_threshold)
