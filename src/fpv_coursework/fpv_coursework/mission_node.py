@@ -78,6 +78,7 @@ class MissionNode(Node):
         self.failure_reason: str | None = None
         self._state_timer = StateTimer()
         self._takeoff_s: float | None = None
+        self._received_s: dict[str, float] = {}
 
         self.status = None
         self.odometry = None
@@ -161,9 +162,11 @@ class MissionNode(Node):
 
     def status_callback(self, message):
         self.status = message
+        self._received_s['status'] = self._now_s()
 
     def odometry_callback(self, message):
         self.odometry = message
+        self._received_s['odometry'] = self._now_s()
 
     def path_callback(self, message: Path) -> None:
         if self.goal is not None and message.header.stamp == self.goal.header.stamp:
