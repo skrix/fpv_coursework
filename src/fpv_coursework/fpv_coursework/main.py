@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 
+import time
+
 import rclpy
 
 from .flight_state import FlightState
 from .mission_node import MissionNode
+
+SHUTDOWN_GRACE_S = 0.5
 
 
 def main(args=None):
@@ -22,6 +26,7 @@ def main(args=None):
     except KeyboardInterrupt:
         pass
     finally:
+        time.sleep(SHUTDOWN_GRACE_S)
         node.destroy_node()
 
         if rclpy.ok():
