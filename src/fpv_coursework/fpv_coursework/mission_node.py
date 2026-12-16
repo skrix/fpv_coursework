@@ -275,6 +275,7 @@ class MissionNode(Node):
         else:
             self.get_logger().error(reason)
             self.state = FlightState.ERROR
+            self.report('finished', failure=reason)
 
     def _airborne(self) -> bool:
         flying = self.status is not None and self.status.flying
