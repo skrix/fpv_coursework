@@ -1,8 +1,11 @@
+import time
+
 from geometry_msgs.msg import PoseStamped
 from nav_msgs.msg import OccupancyGrid, Path
 import rclpy
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile
+from std_msgs.msg import String
 
 from .core.a_star import AStar
 from .core.blockage import Blockage
@@ -11,6 +14,7 @@ from .core.config import Config
 from .core.grid import Grid, Point
 from .core.nearest_free import NearestFree
 from .core.planner import Planner
+from .core.polyline import Polyline
 from .messages import Messages
 from .package_files import PackageFiles
 from .tf_pose import TfPose
@@ -18,8 +22,10 @@ from .tf_pose import TfPose
 MAP_TOPIC = '/map'
 GOAL_TOPIC = '/mission/goal'
 PATH_TOPIC = '/planner/path'
+STATS_TOPIC = '/planner/stats'
 MAP_QOS = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
 QUEUE_SIZE = 10
+MS_PER_S = 1000.0
 
 
 class PlannerNode(Node):
@@ -47,6 +53,7 @@ class PlannerNode(Node):
         self.create_subscription(OccupancyGrid, MAP_TOPIC, self._on_map, MAP_QOS)
         self.create_subscription(PoseStamped, GOAL_TOPIC, self._on_goal, QUEUE_SIZE)
         self._path_publisher = self.create_publisher(Path, PATH_TOPIC, QUEUE_SIZE)
+        self._stats_publisher = self.create_publisher(String, STATS_TOPIC, QUEUE_SIZE)
 
     def _on_map(self, message: OccupancyGrid) -> None:
         grid = Messages.to_grid(message)
@@ -59,17 +66,31 @@ class PlannerNode(Node):
         self._goal = goal
         self._plan_to_goal()
 
-    def _plan_to_goal(self) -> None:
+    def _plan_to_goal(self, replan: bool = False) -> None:
         start = self._pose.position()
         if start is None:
             return
+        started_s = time.perf_counter()
         self._path = self._plan(self._grid, start, Messages.position(self._goal.pose))
+        planning_time_ms = (time.perf_counter() - started_s) * MS_PER_S
         self._path_publisher.publish(Messages.to_path(self._goal, self._path))
+        self._publish_stats(replan, planning_time_ms)
+
+    def _publish_stats(self, replan: bool, planning_time_ms: float) -> None:
+        stats = {
+            'goal_stamp_s': Messages.stamp_s(self._goal.header),
+            'replan': replan,
+            'found': bool(self._path),
+            'planning_time_ms': planning_time_ms,
+            'expanded': self._planner.expanded,
+            'length_m': Polyline(self._path).length_m if self._path else 0.0,
+        }
+        self._stats_publisher.publish(Messages.to_json(stats))
 
     def _replan_if_blocked(self, grid: Grid) -> None:
         if self._path_blocked(grid):
             self.get_logger().warn('Path blocked by a map update, replanning')
-            self._plan_to_goal()
+            self._plan_to_goal(replan=True)
 
     def _path_blocked(self, grid: Grid) -> bool:
         if not self._path:
