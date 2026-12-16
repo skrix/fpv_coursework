@@ -5,9 +5,12 @@ from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile
 
 from .core.a_star import AStar
+from .core.circle_inflation import CircleInflation
+from .core.config import Config
 from .core.grid import Grid, Point
 from .core.planner import Planner
 from .messages import Messages
+from .package_files import PackageFiles
 from .tf_pose import TfPose
 
 MAP_TOPIC = '/map'
@@ -21,10 +24,14 @@ class PlannerNode(Node):
 
     def __init__(self) -> None:
         super().__init__('planner_node')
+
+        settings_file = self.declare_parameter('settings_file', PackageFiles.settings()).value
+        config = Config.from_file(settings_file)
         self._map_frame = self.declare_parameter('map_frame', 'map').value
         base_frame = self.declare_parameter('base_frame', 'base_link').value
 
         self._grid: Grid | None = None
+        self._inflation = CircleInflation(config.safety_margin_m)
         self._planner = Planner(AStar())
         self._pose = TfPose(self, self._map_frame, base_frame)
 
@@ -33,7 +40,7 @@ class PlannerNode(Node):
         self._path_publisher = self.create_publisher(Path, PATH_TOPIC, QUEUE_SIZE)
 
     def _on_map(self, message: OccupancyGrid) -> None:
-        self._grid = Messages.to_grid(message)
+        self._grid = self._inflation.apply(Messages.to_grid(message))
 
     def _on_goal(self, goal: PoseStamped) -> None:
         if not self._has_map() or not self._in_map_frame(goal):

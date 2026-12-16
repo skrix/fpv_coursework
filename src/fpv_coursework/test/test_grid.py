@@ -1,4 +1,5 @@
 from fpv_coursework.core.grid import Grid
+import numpy as np
 import pytest
 
 
@@ -44,3 +45,10 @@ def test_out_of_bounds_cell(grid_from_rows, cell):
     grid = grid_from_rows(['.#?'])
     assert not grid.in_bounds(cell)
     assert not grid.is_free(cell)
+
+
+def test_with_blocked_marks_extra_cells_occupied(grid_from_rows):
+    grid = grid_from_rows(['.?#.'])
+    blocked = grid.with_blocked(np.array([[True, True, False, False]]))
+    assert blocked.data.tolist() == [[100, 100, 100, 0]]
+    assert grid.data.tolist() == [[0, -1, 100, 0]]
