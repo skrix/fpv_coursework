@@ -20,7 +20,7 @@ class FollowingPathHandler(FlightStateHandler):
         if position is None:
             return
 
-        if node.route.reached(position, node.config.waypoint_tolerance_m):
+        if node.follower.at_end(position, node.config.waypoint_tolerance_m):
             self.finish_waypoint(node, position)
             return
 
@@ -28,11 +28,17 @@ class FollowingPathHandler(FlightStateHandler):
 
     def finish_waypoint(self, node: 'MissionNode', position: Point) -> None:
         node.publish_velocity(STOP)
+        self.report_waypoint(node, position)
+        node.next_waypoint()
+        node.state = FlightState.LANDING if node.route.done else FlightState.REQUEST_PATH
+
+    def report_waypoint(self, node: 'MissionNode', position: Point) -> None:
+        tolerance_m = node.config.waypoint_tolerance_m
         error_m = node.route.distance(position)
         node.get_logger().info(
             f'Reached waypoint {node.route.index + 1} with error {error_m:.2f} m')
 
-        node.route.advance()
-        node.follower.clear()
-        node.goal = None
-        node.state = FlightState.LANDING if node.route.done else FlightState.REQUEST_PATH
+        stopped_short = not node.route.reached(position, tolerance_m)
+        if stopped_short:
+            node.get_logger().warn(
+                'Waypoint is inside the safety margin, stopped at the nearest free point')
