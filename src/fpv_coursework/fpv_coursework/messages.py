@@ -1,9 +1,13 @@
+import json
+
 from geometry_msgs.msg import Point as PointMessage, Pose, PoseStamped, TwistStamped
 from nav_msgs.msg import OccupancyGrid, Path
-from std_msgs.msg import Header
+from std_msgs.msg import Header, String
 
 from .core.grid import Grid, Point
 from .core.path_follower import Velocity
+
+SECONDS_PER_NANOSECOND = 1e-9
 
 
 class Messages:
@@ -44,6 +48,14 @@ class Messages:
         twist = TwistStamped(header=header)
         twist.twist.linear.x, twist.twist.linear.y = velocity
         return twist
+
+    @staticmethod
+    def stamp_s(header: Header) -> float:
+        return header.stamp.sec + header.stamp.nanosec * SECONDS_PER_NANOSECOND
+
+    @staticmethod
+    def to_json(data: dict) -> String:
+        return String(data=json.dumps(data))
 
     @staticmethod
     def _pose_at(goal: PoseStamped, x: float, y: float) -> PoseStamped:
