@@ -38,6 +38,7 @@ TIMEOUT_DEFAULTS_S = {
     'timeout_segment_s': 120.0,
     'timeout_landing_s': 60.0,
     'timeout_mission_s': 900.0,
+    'timeout_data_s': 2.0,
 }
 
 NANOSECONDS_PER_SECOND = 1e9
@@ -159,6 +160,7 @@ class MissionNode(Node):
             **dict.fromkeys(LANDING_STATES, timeouts_s['timeout_landing_s']),
         }
         self._mission_limit_s = timeouts_s['timeout_mission_s']
+        self._data_limit_s = timeouts_s['timeout_data_s']
 
     def status_callback(self, message):
         self.status = message
@@ -204,7 +206,8 @@ class MissionNode(Node):
         return Header(frame_id=self.map_frame, stamp=self.get_clock().now().to_msg())
 
     def control_loop(self):
-        reason = self._timeout_reason(self._now_s())
+        now_s = self._now_s()
+        reason = self._timeout_reason(now_s) or self._stale_data_reason(now_s)
         if reason is not None:
             self.fail(reason)
             return
@@ -226,6 +229,16 @@ class MissionNode(Node):
             mission_s = now_s - self._takeoff_s
             if mission_s > self._mission_limit_s:
                 return f'Mission timed out after {mission_s:.0f} s'
+        return None
+
+    def _stale_data_reason(self, now_s: float) -> str | None:
+        if self.state not in FLIGHT_STATES:
+            return None
+
+        for topic, received_s in self._received_s.items():
+            age_s = now_s - received_s
+            if age_s > self._data_limit_s:
+                return f'No {topic} for {age_s:.1f} s'
         return None
 
     def _now_s(self) -> float:
