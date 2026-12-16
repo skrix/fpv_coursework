@@ -41,6 +41,10 @@ class AStar(Algorithm):
             self._expand(grid, cell)
         return None
 
+    @property
+    def expanded(self) -> int:
+        return len(self._closed)
+
     def _start_search(self, start: Cell, goal: Cell) -> None:
         self._goal = goal
         self._frontier = []

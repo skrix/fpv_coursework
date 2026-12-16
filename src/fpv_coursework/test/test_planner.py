@@ -5,6 +5,7 @@ import pytest
 
 
 class RecordingAlgorithm(Algorithm):
+    expanded = 0
 
     def __init__(self, path=None) -> None:
         self.calls = []
