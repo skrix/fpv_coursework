@@ -34,6 +34,8 @@ class PlannerNode(Node):
         goal_snap_m = self.declare_parameter('goal_snap_m', 0.5).value
 
         self._grid: Grid | None = None
+        self._goal: PoseStamped | None = None
+        self._path: list[Point] = []
         self._inflation = CircleInflation(config.safety_margin_m)
         self._planner = Planner(AStar(), NearestFree(start_snap_m), NearestFree(goal_snap_m))
         self._pose = TfPose(self, self._map_frame, base_frame)
@@ -48,11 +50,15 @@ class PlannerNode(Node):
     def _on_goal(self, goal: PoseStamped) -> None:
         if not self._has_map() or not self._in_map_frame(goal):
             return
+        self._goal = goal
+        self._plan_to_goal()
+
+    def _plan_to_goal(self) -> None:
         start = self._pose.position()
         if start is None:
             return
-        waypoints = self._plan(self._grid, start, Messages.position(goal.pose))
-        self._path_publisher.publish(Messages.to_path(goal, waypoints))
+        self._path = self._plan(self._grid, start, Messages.position(self._goal.pose))
+        self._path_publisher.publish(Messages.to_path(self._goal, self._path))
 
     def _has_map(self) -> bool:
         if self._grid is None:
