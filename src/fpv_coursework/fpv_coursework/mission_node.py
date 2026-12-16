@@ -194,6 +194,11 @@ class MissionNode(Node):
         self.goal_publisher.publish(self.goal)
         self.get_logger().info(f'Requesting path to ({target[0]:.2f}, {target[1]:.2f})')
 
+    def take_path(self) -> list[Point] | None:
+        path = self.planned_path
+        self.planned_path = None
+        return path
+
     def next_waypoint(self) -> None:
         self.route.advance()
         self.follower.clear()
