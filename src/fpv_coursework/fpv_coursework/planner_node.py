@@ -30,10 +30,12 @@ class PlannerNode(Node):
         config = Config.from_file(settings_file)
         self._map_frame = self.declare_parameter('map_frame', 'map').value
         base_frame = self.declare_parameter('base_frame', 'base_link').value
+        start_snap_m = self.declare_parameter('start_snap_m', 1.0).value
+        goal_snap_m = self.declare_parameter('goal_snap_m', 0.5).value
 
         self._grid: Grid | None = None
         self._inflation = CircleInflation(config.safety_margin_m)
-        self._planner = Planner(AStar(), NearestFree(0.0), NearestFree(0.0))
+        self._planner = Planner(AStar(), NearestFree(start_snap_m), NearestFree(goal_snap_m))
         self._pose = TfPose(self, self._map_frame, base_frame)
 
         self.create_subscription(OccupancyGrid, MAP_TOPIC, self._on_map, MAP_QOS)
