@@ -1,3 +1,5 @@
+import json
+
 from fpv_coursework.core.metrics import Metrics
 import pytest
 
@@ -79,3 +81,11 @@ def test_no_waypoints_have_no_error_values():
     summary = Metrics({}).summary()
     assert summary['mean_error_m'] is None
     assert summary['max_error_m'] is None
+
+
+def test_save_writes_summary_file(tmp_path):
+    metrics = running()
+    path = str(tmp_path / 'runs' / 'run7_summary.json')
+    metrics.save(path)
+    with open(path) as file:
+        assert json.load(file) == metrics.summary()
