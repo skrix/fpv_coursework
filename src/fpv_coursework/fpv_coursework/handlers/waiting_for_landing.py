@@ -24,5 +24,9 @@ class WaitingForLandingHandler(FlightStateHandler):
                 f'Final Gazebo altitude: {altitude:.2f} m'
             )
 
+        if node.failure_reason is not None:
+            node.fail(f'Mission failed: {node.failure_reason}')
+            return
+
         node.state = FlightState.FINISHED
         node.get_logger().info('Mission completed successfully')
