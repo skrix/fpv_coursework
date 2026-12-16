@@ -32,7 +32,6 @@ class MetricsNode(Node):
         self._path = os.path.join(results_dir, f'{run_tag}_summary.json')
         self._metrics = Metrics({
             'run_tag': run_tag,
-            'waypoint_tolerance_m': config.waypoint_tolerance_m,
             'planner_weight': config.planner_weight,
         })
         self.saved = False
@@ -46,7 +45,7 @@ class MetricsNode(Node):
         event = json.loads(message.data)
         name = event['event']
         if name == 'takeoff':
-            self._metrics.start(self._now_s())
+            self._metrics.start(self._now_s(), waypoint_tolerance_m=event['waypoint_tolerance_m'])
         elif name == 'waypoint':
             self._metrics.waypoint(event['error_m'])
         elif name == 'finished':
