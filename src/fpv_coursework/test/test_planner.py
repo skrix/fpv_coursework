@@ -59,6 +59,26 @@ def test_route_is_none_when_target_is_blocked(grid_from_rows):
     assert planner(RecordingAlgorithm()).plan_route(grid, (0.5, 0.5), (1.5, 0.5)) is None
 
 
+def test_blocked_start_is_snapped_but_route_starts_at_real_position(grid_from_rows):
+    grid = grid_from_rows(['#...'])
+    algorithm = RecordingAlgorithm()
+    route = planner(algorithm, start_snap_m=1.0).plan_route(grid, (0.5, 0.5), (3.5, 0.5))
+    assert algorithm.calls == [(grid, (0, 1), (0, 3))]
+    assert route == [(0.5, 0.5), (3.5, 0.5)]
+
+
+def test_snapped_goal_ends_route_at_snapped_cell(grid_from_rows):
+    grid = grid_from_rows(['...#'])
+    route = planner(RecordingAlgorithm(), goal_snap_m=1.0).plan_route(grid, (0.5, 0.5), (3.5, 0.5))
+    assert route == [(0.5, 0.5), (2.5, 0.5)]
+
+
+def test_route_is_none_when_snap_finds_no_cell(grid_from_rows):
+    grid = grid_from_rows(['##..'])
+    snapping = planner(RecordingAlgorithm(), start_snap_m=1.0)
+    assert snapping.plan_route(grid, (0.5, 0.5), (3.5, 0.5)) is None
+
+
 def test_algorithm_interface_is_abstract():
     with pytest.raises(TypeError):
         Algorithm()
