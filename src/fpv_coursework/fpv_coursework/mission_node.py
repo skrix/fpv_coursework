@@ -18,6 +18,15 @@ from .messages import Messages
 from .package_files import PackageFiles
 from .tf_pose import TfPose
 
+PARAMETER_DEFAULTS = {
+    'takeoff_altitude_m': 2.0,
+    'map_frame': 'map',
+    'base_frame': 'base_link',
+    'lookahead_m': 0.5,
+    'slowdown_gain': 0.8,
+    'control_rate_hz': 10.0,
+}
+
 
 class MissionNode(Node):
     GUIDED_MODE = 4
@@ -28,12 +37,12 @@ class MissionNode(Node):
 
         settings_file = self.declare_parameter('settings_file', PackageFiles.settings()).value
         self.config = Config.from_file(settings_file)
-        self.takeoff_altitude_m = self.declare_parameter('takeoff_altitude_m', 2.0).value
-        self.map_frame = self.declare_parameter('map_frame', 'map').value
-        base_frame = self.declare_parameter('base_frame', 'base_link').value
-        lookahead_m = self.declare_parameter('lookahead_m', 0.5).value
-        slowdown_gain = self.declare_parameter('slowdown_gain', 0.8).value
-        control_rate_hz = self.declare_parameter('control_rate_hz', 10.0).value
+        self.takeoff_altitude_m = self._declare('takeoff_altitude_m')
+        self.map_frame = self._declare('map_frame')
+        base_frame = self._declare('base_frame')
+        lookahead_m = self._declare('lookahead_m')
+        slowdown_gain = self._declare('slowdown_gain')
+        control_rate_hz = self._declare('control_rate_hz')
 
         self.state = FlightState.WAITING_FOR_SYSTEM
         self.request_in_progress = False
@@ -101,6 +110,9 @@ class MissionNode(Node):
 
         self.get_logger().info('Mission node started')
         self.get_logger().info('Waiting for ArduPilot and ROS services...')
+
+    def _declare(self, name: str):
+        return self.declare_parameter(name, PARAMETER_DEFAULTS[name]).value
 
     def status_callback(self, message):
         self.status = message
