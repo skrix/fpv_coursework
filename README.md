@@ -88,6 +88,7 @@ ros2 topic echo /planner/stats
 | | `timeout_no_path_s`, `timeout_segment_s`, `timeout_landing_s` | 15, 120, 60 |
 | | `timeout_mission_s`, `timeout_data_s` | 900, 2 |
 | `planner_node` | `start_snap_m`, `goal_snap_m`, `blockage_margin_m` | 1.0, 0.5, 0.5 |
+| | `unknown_cost`, `unknown_margin_m` | 2.0, 3.0 |
 | `metrics_node` | `run_tag`, `results_dir` | start time, `~/fpv_runs` |
 
 ## Tolerance study
