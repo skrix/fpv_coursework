@@ -4,8 +4,7 @@ from ament_index_python.packages import get_package_share_directory
 from fpv_coursework.core.config import Config
 from fpv_coursework.package_files import PackageFiles
 from launch import LaunchDescription
-from launch.actions import (DeclareLaunchArgument, GroupAction, IncludeLaunchDescription,
-                            TimerAction)
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, TimerAction
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
@@ -43,13 +42,13 @@ def generate_launch_description() -> LaunchDescription:
     ])
 
 
-def simulation() -> GroupAction:
+def simulation() -> IncludeLaunchDescription:
     bringup = share_file('ardupilot_gz_bringup', 'launch', 'iris_maze.launch.py')
-    include = IncludeLaunchDescription(
+    return IncludeLaunchDescription(
         PythonLaunchDescriptionSource(bringup),
         launch_arguments={'rviz': 'false'}.items(),
+        condition=IfCondition(argument('sim')),
     )
-    return GroupAction([include], scoped=True, condition=IfCondition(argument('sim')))
 
 
 def rviz() -> Node:
