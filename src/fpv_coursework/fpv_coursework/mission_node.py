@@ -266,6 +266,11 @@ class MissionNode(Node):
         self.goal = None
         self.state = FlightState.OBSTACLE_HOLD
 
+    def hold_for_new_path(self) -> None:
+        self.publish_velocity(STOP)
+        self.follower.clear()
+        self.state = FlightState.OBSTACLE_HOLD
+
     def time_in_state_s(self) -> float:
         return self._state_timer.elapsed_s(self._now_s())
 
