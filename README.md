@@ -123,6 +123,7 @@ Spawn a static 0.3 × 0.3 × 3 m column at that point (tall enough to cross the 
 
 ```bash
 WORLD=$(gz service -l | sed -n 's|^/world/\([^/]*\)/create$|\1|p' | head -1)
+echo "world: $WORLD"   # empty means Gazebo is not running or has no create service
 box() {
   gz service -s /world/$WORLD/create --reqtype gz.msgs.EntityFactory \
     --reptype gz.msgs.Boolean --timeout 2000 \
