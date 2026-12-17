@@ -110,8 +110,44 @@ tables and charts are built from these files.
 
 ## Obstacles
 
-There is no obstacle spawner: while the drone follows a path, add a box from the shapes toolbar at
-the top of the Gazebo window and drop it on the drone's way. Expect one of:
+Obstacles go on the drone's planned path (the blue line in RViz), never on a wall, the drone or a
+waypoint. The map frame is the Gazebo world frame, so a point picked in RViz with the
+`Publish Point` tool is also its Gazebo position:
+
+```bash
+ros2 topic echo /clicked_point --once
+```
+
+Spawn a static 0.3 × 0.3 × 3 m column at that point (tall enough to cross the 2 m flight altitude):
+
+```bash
+WORLD=$(gz service -l | sed -n 's|^/world/\([^/]*\)/create$|\1|p' | head -1)
+box() {
+  gz service -s /world/$WORLD/create --reqtype gz.msgs.EntityFactory \
+    --reptype gz.msgs.Boolean --timeout 2000 \
+    --req "name: \"$1\" allow_renaming: true pose: {position: {x: $2, y: $3, z: 1.5}} \
+sdf: '<sdf version=\"1.9\"><model name=\"box\"><static>true</static><link name=\"link\">\
+<collision name=\"c\"><geometry><box><size>0.3 0.3 3</size></box></geometry></collision>\
+<visual name=\"v\"><geometry><box><size>0.3 0.3 3</size></box></geometry></visual>\
+</link></model></sdf>'"
+}
+box static_box <x> <y>    # before the flight
+box dynamic_box <x> <y>   # during the flight, on the path ahead of the drone
+```
+
+For the static obstacle, launch without the mission, spawn the column between the drone and the
+first route point (orange in RViz), then start the mission in a second terminal:
+
+```bash
+ros2 launch fpv_coursework coursework.launch.py mission:=false
+ros2 run fpv_coursework mission_node --ros-args -p use_sim_time:=true
+```
+
+Leave room beside the column: the planner keeps the 0.7 m safety margin from it, so a column in
+the middle of a narrow corridor can leave no path. A box from the shapes toolbar at the top of
+the Gazebo window works too, but the default 1 m cube stays below the flight altitude.
+
+Expect one of:
 
 - `Obstacle ahead, stopping` when the LiDAR sees it first: the drone hovers for 2 s, then asks for a
   new path around it;
