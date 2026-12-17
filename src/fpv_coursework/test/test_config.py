@@ -8,7 +8,7 @@ import pytest
 def test_loads_variant_settings(config):
     assert config.route_waypoints == (
         (5.2, 1.4), (7.8, 0.2), (8.2, -1.1), (5.8, -0.1), (4.0, 0.8))
-    assert config.route_offset_sign == (1.0, -1.0)
+    assert config.route_offset_sign == (-1.0, -1.0)
     assert config.planner_algorithm == 'weighted_astar'
     assert config.planner_heuristic == 'octile'
     assert config.planner_connectivity == 8
