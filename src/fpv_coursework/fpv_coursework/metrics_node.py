@@ -21,6 +21,7 @@ SCAN_TOPIC = '/scan'
 QUEUE_SIZE = 10
 RUN_TAG_FORMAT = '%Y%m%d_%H%M%S'
 SECONDS_PER_NANOSECOND = 1e-9
+INTERRUPTED = 'interrupted'
 
 
 class MetricsNode(Node):
@@ -76,6 +77,12 @@ class MetricsNode(Node):
             self.get_logger().info(f'Saved run metrics to {self._path}')
         self.saved = True
 
+    def save_interrupted(self) -> None:
+        if self.saved or not self._metrics.running:
+            return
+        self._metrics.finish(self._now_s(), INTERRUPTED)
+        self._save()
+
     def _now_s(self) -> float:
         return self.get_clock().now().nanoseconds * SECONDS_PER_NANOSECOND
 
@@ -89,6 +96,7 @@ def main(args=None) -> None:
     except KeyboardInterrupt:
         pass
     finally:
+        node.save_interrupted()
         node.destroy_node()
         if rclpy.ok():
             rclpy.shutdown()
