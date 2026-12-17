@@ -19,6 +19,11 @@ smoothing mode) live in `src/fpv_coursework/config/settings.json`. Each route po
 methodology formula `x = x0 − Δx`, `y = y0 − Δy` from the start pose `(x0, y0)`, and the drone
 visits the points in order.
 
+By the formula, point 5 is (−4.00, −0.80), which lies on a maze wall
+(`docs/checkpoints/p5.png`). As the teacher allows for points on walls, only its x is changed:
+point 5 is (−4.80, −0.80) (`dx` 4.8 instead of 4.0), 0.8 m from the wall on the side of point 4
+(`docs/checkpoints/p5_moved.png`).
+
 ## Prerequisites
 
 - Ubuntu 22.04, ROS 2 Humble, Gazebo Harmonic
