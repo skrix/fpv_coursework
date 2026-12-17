@@ -14,17 +14,21 @@ class Planner:
         self._smoother = smoother
         self._unknown_margin_m = unknown_margin_m
         self.expanded = 0
+        self.searched: list[Cell] = []
 
     def plan(self, grid: Grid, start: Cell, goal: Cell) -> list[Cell] | None:
         self.expanded = 0
+        self.searched = []
         if not grid.is_free(start) or not grid.is_free(goal):
             return None
         cells = self._algorithm.search(grid, start, goal)
         self.expanded = self._algorithm.expanded
+        self.searched = cells or []
         return cells
 
     def plan_route(self, grid: Grid, start: Point, target: Point) -> list[Point] | None:
         self.expanded = 0
+        self.searched = []
         grid = grid.extended_to([start, target], self._unknown_margin_m)
         start_cell = self._start_snap.cell(grid, start)
         goal_cell = self._goal_snap.cell(grid, target)
