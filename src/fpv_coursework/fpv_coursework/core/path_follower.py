@@ -18,10 +18,6 @@ class PathFollower:
         self._speed_profile = speed_profile
         self._path: Polyline | None = None
 
-    @property
-    def has_path(self) -> bool:
-        return self._path is not None
-
     def set_path(self, points: Sequence[Point]) -> None:
         self._path = Polyline(points) if points else None
 
