@@ -14,7 +14,8 @@ setup(
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
         (os.path.join('share', package_name, 'config'),
-            glob('config/*.json') + glob('config/*.yaml') + glob('config/*.rviz')),
+            glob('config/*.json') + glob('config/*.yaml') + glob('config/*.rviz')
+            + glob('config/*.sdf')),
         (os.path.join('share', package_name, 'launch'),
             glob('launch/*.launch.py')),
     ],

@@ -15,7 +15,9 @@ ArduPilot quadcopter flying through the Gazebo maze on a map that slam_toolbox b
 | `metrics_node` | Records one run from `/mission/events`, `/planner/stats` and `/odometry` and writes `~/fpv_runs/<run_tag>_summary.json`. |
 
 The variant values (route offsets, algorithm and weight, safety margin, speed, waypoint tolerance,
-smoothing mode) live in `src/fpv_coursework/config/settings.json`.
+smoothing mode) live in `src/fpv_coursework/config/settings.json`. Each route point follows the
+methodology formula `x = x0 − Δx`, `y = y0 − Δy` from the start pose `(x0, y0)`, and the drone
+visits the points in order.
 
 ## Prerequisites
 
@@ -27,7 +29,7 @@ smoothing mode) live in `src/fpv_coursework/config/settings.json`.
 - SLAM and Python packages:
 
 ```bash
-sudo apt install ros-humble-slam-toolbox python3-numpy python3-pytest
+sudo apt install ros-humble-slam-toolbox python3-numpy python3-pytest python3-coverage
 ```
 
 ## Setup
@@ -105,13 +107,42 @@ ros2 launch fpv_coursework coursework.launch.py tolerance:=0.40 run_tag:=tol_0.4
 After each run, wait for `Saved run metrics to ...`, stop the launch with Ctrl+C and make sure
 nothing is left running (see [Stopping](#stopping)). Each `~/fpv_runs/tol_*_summary.json` holds
 the tolerance and planner weight, success or failure, mission time, travelled distance, planned
-length, planning time, expanded cells, replans and the error at every waypoint. The report's
-tables and charts are built from these files.
+length, planning time, expanded cells, straight and diagonal moves, turns, replans, the minimum
+obstacle distance and the error at every waypoint with its mean and maximum. The report's tables
+and charts are built from these files.
 
 ## Obstacles
 
-There is no obstacle spawner: while the drone follows a path, add a box from the shapes toolbar at
-the top of the Gazebo window and drop it on the drone's way. Expect one of:
+Obstacles go on the drone's planned path (the blue line in RViz), never on a wall, the drone or a
+waypoint. The map frame is the Gazebo world frame, so a point picked in RViz with the
+`Publish Point` tool is also its Gazebo position:
+
+```bash
+ros2 topic echo /clicked_point --once
+```
+
+Spawn a 0.3 × 0.3 × 3 m column (`config/obstacle.sdf`, tall enough to cross the 2 m flight
+altitude) at that point; give each obstacle its own name:
+
+```bash
+ros2 run ros_gz_sim create -name box1 -x <x> -y <y> -z 1.5 -file $(ros2 pkg prefix fpv_coursework)/share/fpv_coursework/config/obstacle.sdf
+```
+
+For the static obstacle, launch without the mission and spawn the column in the open, already
+mapped corridor ahead of the drone, towards the first route point (orange in RViz). The straight
+line to that point can cross walls, so never place the column on it blindly. Then start the
+mission in a second terminal:
+
+```bash
+ros2 launch fpv_coursework coursework.launch.py mission:=false
+ros2 run fpv_coursework mission_node --ros-args -p use_sim_time:=true
+```
+
+Leave room beside the column: the planner keeps the 0.7 m safety margin from it, so a column in
+the middle of a narrow corridor can leave no path. A box from the shapes toolbar at the top of
+the Gazebo window works too, but the default 1 m cube stays below the flight altitude.
+
+Expect one of:
 
 - `Obstacle ahead, stopping` when the LiDAR sees it first: the drone hovers for 2 s, then asks for a
   new path around it;
@@ -126,7 +157,14 @@ python3 -m pytest test -q -m "not linter"   # unit tests
 python3 -m pytest test -q -m linter         # flake8, pep257 and copyright checks
 ```
 
-CI runs both on every pull request.
+CI runs the unit tests and the linters on every pull request.
+
+Coverage of the ROS-free core:
+
+```bash
+python3 -m coverage run --source=fpv_coursework/core -m pytest test -q -m "not linter"
+python3 -m coverage report
+```
 
 ## Stopping
 
