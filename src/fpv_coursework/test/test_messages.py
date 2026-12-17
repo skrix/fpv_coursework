@@ -56,6 +56,14 @@ def test_to_goal_places_target_at_altitude():
     assert (position.x, position.y, position.z) == (1.5, -2.0, 2.0)
 
 
+def test_to_route_puts_every_point_at_altitude():
+    header = Header(frame_id='map')
+    route = Messages.to_route(header, [(0.0, 0.0), (5.2, -1.4)], 2.0)
+    assert route.header == header
+    assert Messages.to_points(route) == [(0.0, 0.0), (5.2, -1.4)]
+    assert {pose.pose.position.z for pose in route.poses} == {2.0}
+
+
 def test_to_points_reads_path_positions():
     path = Messages.to_path(PoseStamped(), [(0.0, 1.0), (2.0, 3.0)])
     assert Messages.to_points(path) == [(0.0, 1.0), (2.0, 3.0)]
