@@ -121,22 +121,11 @@ waypoint. The map frame is the Gazebo world frame, so a point picked in RViz wit
 ros2 topic echo /clicked_point --once
 ```
 
-Spawn a static 0.3 × 0.3 × 3 m column at that point (tall enough to cross the 2 m flight altitude):
+Spawn a 0.3 × 0.3 × 3 m column (`config/obstacle.sdf`, tall enough to cross the 2 m flight
+altitude) at that point; give each obstacle its own name:
 
 ```bash
-WORLD=$(gz service -l | sed -n 's|^/world/\([^/]*\)/create$|\1|p' | head -1)
-echo "world: $WORLD"   # empty means Gazebo is not running or has no create service
-box() {
-  gz service -s /world/$WORLD/create --reqtype gz.msgs.EntityFactory \
-    --reptype gz.msgs.Boolean --timeout 2000 \
-    --req "name: \"$1\" allow_renaming: true pose: {position: {x: $2, y: $3, z: 1.5}} \
-sdf: '<sdf version=\"1.9\"><model name=\"box\"><static>true</static><link name=\"link\">\
-<collision name=\"c\"><geometry><box><size>0.3 0.3 3</size></box></geometry></collision>\
-<visual name=\"v\"><geometry><box><size>0.3 0.3 3</size></box></geometry></visual>\
-</link></model></sdf>'"
-}
-box static_box <x> <y>    # before the flight
-box dynamic_box <x> <y>   # during the flight, on the path ahead of the drone
+ros2 run ros_gz_sim create -name box1 -x <x> -y <y> -z 1.5 -file $(ros2 pkg prefix fpv_coursework)/share/fpv_coursework/config/obstacle.sdf
 ```
 
 For the static obstacle, launch without the mission and spawn the column in the open, already
