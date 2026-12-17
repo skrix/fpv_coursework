@@ -101,6 +101,7 @@ class MissionNode(Node):
         self.status = None
         self.odometry = None
         self.scan: Scan | None = None
+        self.map_received = False
         self.route: Route | None = None
         self.pose = TfPose(self, self.map_frame, base_frame)
         self.goal: PoseStamped | None = None
@@ -131,6 +132,13 @@ class MissionNode(Node):
             '/scan',
             self.scan_callback,
             qos_profile_sensor_data,
+        )
+
+        self.map_subscription = self.create_subscription(
+            OccupancyGrid,
+            '/map',
+            self.map_callback,
+            LATCHED_QOS,
         )
 
         self.goal_publisher = self.create_publisher(PoseStamped, '/mission/goal', 10)
@@ -200,6 +208,9 @@ class MissionNode(Node):
     def scan_callback(self, message: LaserScan) -> None:
         self.scan = Messages.to_scan(message)
         self._received_s['scan'] = self._now_s()
+
+    def map_callback(self, message: OccupancyGrid) -> None:
+        self.map_received = True
 
     def path_callback(self, message: Path) -> None:
         if self.goal is not None and message.header.stamp == self.goal.header.stamp:
