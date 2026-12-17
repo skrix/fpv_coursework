@@ -21,7 +21,6 @@ class Config:
     max_speed_mps: float
     waypoint_tolerance_m: float
     smoothing: str
-    study_values: tuple[float, ...]
 
     def __post_init__(self) -> None:
         self._check_waypoints()
@@ -44,7 +43,6 @@ class Config:
             max_speed_mps=float(data['max_speed_mps']),
             waypoint_tolerance_m=float(data['waypoint_tolerance_m']),
             smoothing=data['smoothing'],
-            study_values=tuple(float(value) for value in data['study']['values']),
         )
 
     @staticmethod

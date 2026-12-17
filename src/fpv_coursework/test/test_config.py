@@ -17,7 +17,6 @@ def test_loads_variant_settings(config):
     assert config.max_speed_mps == pytest.approx(0.8)
     assert config.waypoint_tolerance_m == pytest.approx(0.20)
     assert config.smoothing == 'until_stable'
-    assert config.study_values == pytest.approx((0.10, 0.20, 0.40))
 
 
 def test_accepts_pathlib_path(config, settings_path):
