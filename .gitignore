@@ -33,3 +33,5 @@ report_figures/
 # Local coursework materials, run logs and screenshots
 docs/*
 !docs/checkpoints/
+!docs/metrics/
+!docs/screenshots/
