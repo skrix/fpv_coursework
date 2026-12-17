@@ -1,9 +1,11 @@
 import json
+import math
 
 from fpv_coursework.messages import Messages
 from geometry_msgs.msg import Pose, PoseStamped
 from nav_msgs.msg import OccupancyGrid, Path
 import pytest
+from sensor_msgs.msg import LaserScan
 from std_msgs.msg import Header
 
 
@@ -80,3 +82,20 @@ def test_stamp_s_combines_seconds_and_nanoseconds():
 def test_to_json_wraps_data_in_string():
     message = Messages.to_json({'found': True, 'expanded': 3})
     assert json.loads(message.data) == {'found': True, 'expanded': 3}
+
+
+def test_to_scan_keeps_ranges_and_geometry():
+    message = LaserScan(angle_min=-1.0, angle_increment=0.5, range_min=0.1, range_max=8.0)
+    message.ranges = [1.0, 2.0]
+    scan = Messages.to_scan(message)
+    assert list(scan.ranges_m) == pytest.approx([1.0, 2.0])
+    assert (scan.angle_min_rad, scan.angle_increment_rad) == (-1.0, 0.5)
+    assert (scan.range_min_m, scan.range_max_m) == pytest.approx((0.1, 8.0))
+
+
+@pytest.mark.parametrize('yaw_rad', [0.0, 0.7, -2.5])
+def test_yaw_reads_rotation_about_z(yaw_rad):
+    pose = Pose()
+    pose.orientation.z = math.sin(yaw_rad / 2)
+    pose.orientation.w = math.cos(yaw_rad / 2)
+    assert Messages.yaw(pose) == pytest.approx(yaw_rad)
