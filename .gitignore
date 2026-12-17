@@ -25,6 +25,7 @@ __pycache__/
 .idea/
 *.swp
 .DS_Store
+._*
 
 # Coverage and report output
 .coverage
