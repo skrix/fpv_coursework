@@ -16,3 +16,8 @@ def test_obstacle_ahead_blocks(grid_from_rows):
 def test_obstacle_behind_is_ignored(grid_from_rows):
     grid = grid_from_rows(['#...'])
     assert not Blockage.ahead(grid, PATH, (2.4, 0.5))
+
+
+def test_obstacle_on_a_long_segment_blocks(grid_from_rows):
+    grid = grid_from_rows(['..#.'])
+    assert Blockage.ahead(grid, [(0.5, 0.5), (3.5, 0.5)], (0.5, 0.5))
