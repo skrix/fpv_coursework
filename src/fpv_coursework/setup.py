@@ -35,6 +35,7 @@ setup(
             'mission_node = fpv_coursework.main:main',
             'planner_node = fpv_coursework.planner_node:main',
             'metrics_node = fpv_coursework.metrics_node:main',
+            'obstacle_node = fpv_coursework.obstacle_node:main',
         ],
     },
 )
