@@ -136,8 +136,10 @@ box static_box <x> <y>    # before the flight
 box dynamic_box <x> <y>   # during the flight, on the path ahead of the drone
 ```
 
-For the static obstacle, launch without the mission, spawn the column between the drone and the
-first route point (orange in RViz), then start the mission in a second terminal:
+For the static obstacle, launch without the mission and spawn the column in the open, already
+mapped corridor ahead of the drone, towards the first route point (orange in RViz). The straight
+line to that point can cross walls, so never place the column on it blindly. Then start the
+mission in a second terminal:
 
 ```bash
 ros2 launch fpv_coursework coursework.launch.py mission:=false
