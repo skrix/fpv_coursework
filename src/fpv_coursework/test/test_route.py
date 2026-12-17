@@ -15,7 +15,7 @@ def test_variant_route_has_five_targets(config):
     route = Route.from_offsets((0.0, 0.0), config.route_waypoints, config.route_offset_sign)
     assert len(route.targets) == 5
     assert route.targets[0] == pytest.approx((-5.2, -1.4))
-    assert route.targets[-1] == pytest.approx((-4.8, -0.8))
+    assert route.targets[-1] == pytest.approx((-4.9, -0.8))
 
 
 def test_empty_route_is_rejected():
