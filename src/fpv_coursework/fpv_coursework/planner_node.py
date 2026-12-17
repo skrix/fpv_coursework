@@ -64,7 +64,10 @@ class PlannerNode(Node):
     def _on_map(self, message: OccupancyGrid) -> None:
         grid = Messages.to_grid(message)
         self._grid = self._inflation.apply(grid)
-        self._replan_if_blocked(grid)
+        if self._waiting_for_path():
+            self._plan_to_goal()
+        else:
+            self._replan_if_blocked(grid)
 
     def _on_goal(self, goal: PoseStamped) -> None:
         if not self._has_map() or not self._in_map_frame(goal):
@@ -92,6 +95,9 @@ class PlannerNode(Node):
             'length_m': Polyline(self._path).length_m if self._path else 0.0,
         }
         self._stats_publisher.publish(Messages.to_json(stats))
+
+    def _waiting_for_path(self) -> bool:
+        return self._goal is not None and not self._path
 
     def _replan_if_blocked(self, grid: Grid) -> None:
         if self._path_blocked(grid):
