@@ -122,9 +122,17 @@ class PlannerNode(Node):
     def _plan(self, grid: Grid, start: Point, target: Point) -> list[Point]:
         waypoints = self._planner.plan_route(grid, start, target)
         if waypoints is None:
-            self.get_logger().warn(f'No path from {start} to {target}')
+            self._warn_no_path(grid, start, target)
             return []
         return waypoints
+
+    def _warn_no_path(self, grid: Grid, start: Point, target: Point) -> None:
+        x_max = grid.origin_x + grid.width * grid.resolution
+        y_max = grid.origin_y + grid.height * grid.resolution
+        self.get_logger().warn(
+            f'No path from ({start[0]:.2f}, {start[1]:.2f}) '
+            f'to ({target[0]:.2f}, {target[1]:.2f}); '
+            f'map x {grid.origin_x:.1f}..{x_max:.1f}, y {grid.origin_y:.1f}..{y_max:.1f}')
 
 
 def main(args=None) -> None:
