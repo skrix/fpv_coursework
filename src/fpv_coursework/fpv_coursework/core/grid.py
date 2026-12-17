@@ -7,6 +7,7 @@ Cell = tuple[int, int]
 Point = tuple[float, float]
 
 OCCUPIED = 100
+UNKNOWN = -1
 OCCUPIED_THRESHOLD = 50
 CELL_ROUNDING_DIGITS = 9
 
@@ -56,12 +57,32 @@ class Grid:
     def cells_within(self, distance_m: float) -> int:
         return max(0, math.floor(self._cells(distance_m)))
 
+    def extended_to(self, points: Sequence[Point], margin_m: float) -> 'Grid':
+        margin = self.cells_covering(margin_m)
+        rows, cols = zip(*(self.world_to_cell(x, y) for x, y in points))
+        left = self._padding(-min(cols), margin)
+        right = self._padding(max(cols) - self.width + 1, margin)
+        bottom = self._padding(-min(rows), margin)
+        top = self._padding(max(rows) - self.height + 1, margin)
+        if not any((left, right, bottom, top)):
+            return self
+        data = np.pad(self.data, ((bottom, top), (left, right)), constant_values=UNKNOWN)
+        return Grid(resolution=self.resolution, width=self.width + left + right,
+                    height=self.height + bottom + top,
+                    origin_x=self.origin_x - left * self.resolution,
+                    origin_y=self.origin_y - bottom * self.resolution, data=data,
+                    occupied_threshold=self._occupied_threshold)
+
     def with_blocked(self, blocked: np.ndarray) -> 'Grid':
         data = self.data.copy()
         data[blocked & ~self.blocked] = OCCUPIED
         return Grid(resolution=self.resolution, width=self.width, height=self.height,
                     origin_x=self.origin_x, origin_y=self.origin_y, data=data,
                     occupied_threshold=self._occupied_threshold)
+
+    @staticmethod
+    def _padding(cells_outside: int, margin: int) -> int:
+        return cells_outside + margin if cells_outside > 0 else 0
 
     def _cells(self, distance_m: float) -> float:
         return round(distance_m / self.resolution, CELL_ROUNDING_DIGITS)
