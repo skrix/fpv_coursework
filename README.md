@@ -21,7 +21,8 @@ visits the points in order.
 
 By the formula, point 5 is (−4.00, −0.80), which lies on a maze wall
 (`docs/checkpoints/p5.png`). As the teacher allows for points on walls, only its x is changed:
-point 5 is (−4.80, −0.80) (`dx` 4.8 instead of 4.0), 0.8 m from the wall on the side of point 4
+point 5 is (−4.90, −0.80) (`dx` 4.9 instead of 4.0), 0.9 m from the wall centre and clear of the
+0.7 m safety margin from its surface, on the side of point 4
 (`docs/checkpoints/p5_moved.png`).
 
 ## Prerequisites
