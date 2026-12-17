@@ -94,3 +94,11 @@ def test_blocked_cells(grid_from_rows):
     assert not grid.is_blocked((0, 0))
     assert not grid.is_blocked((0, 2))
     assert not grid.is_blocked((0, 3))
+
+
+def test_unknown_cells(grid_from_rows):
+    grid = grid_from_rows(['.#?'])
+    assert grid.is_unknown((0, 2))
+    assert not grid.is_unknown((0, 0))
+    assert not grid.is_unknown((0, 1))
+    assert not grid.is_unknown((0, 3))
