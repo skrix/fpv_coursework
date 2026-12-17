@@ -27,7 +27,7 @@ smoothing mode) live in `src/fpv_coursework/config/settings.json`.
 - SLAM and Python packages:
 
 ```bash
-sudo apt install ros-humble-slam-toolbox python3-numpy python3-pytest
+sudo apt install ros-humble-slam-toolbox python3-numpy python3-pytest python3-coverage
 ```
 
 ## Setup
