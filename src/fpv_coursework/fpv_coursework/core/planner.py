@@ -3,6 +3,8 @@ from .grid import Cell, Grid, Point
 from .smoother import Smoother
 from .snap import Snap
 
+OFF_MAP_MARGIN_M = 1.0
+
 
 class Planner:
 
@@ -24,6 +26,7 @@ class Planner:
 
     def plan_route(self, grid: Grid, start: Point, target: Point) -> list[Point] | None:
         self.expanded = 0
+        grid = grid.extended_to([start, target], OFF_MAP_MARGIN_M)
         start_cell = self._start_snap.cell(grid, start)
         goal_cell = self._goal_snap.cell(grid, target)
         if start_cell is None or goal_cell is None:
