@@ -1,0 +1,26 @@
+{
+  "run_tag": "tol_0.40",
+  "planner_weight": 1.5,
+  "waypoint_tolerance_m": 0.4,
+  "success": true,
+  "failure": null,
+  "mission_time_s": 87.096,
+  "travelled_m": 57.34310954931953,
+  "planned_length_m": 46.31830589416874,
+  "straight_moves": 680,
+  "diagonal_moves": 190,
+  "turns": 17,
+  "planning_time_ms": 1467.4104699952295,
+  "expanded": 144040,
+  "replans": 5,
+  "waypoint_errors_m": [
+    0.3474815636862545,
+    0.36951733145008675,
+    0.3887501312097793,
+    0.368799812328895,
+    0.36694118813283577
+  ],
+  "mean_error_m": 0.36829800536157026,
+  "max_error_m": 0.3887501312097793,
+  "min_obstacle_distance_m": 0.5227353572845459
+}
