@@ -17,8 +17,8 @@ class FollowingPathHandler(FlightStateHandler):
             return
 
         if node.has_new_path():
-            node.get_logger().info('Planner sent a new path')
-            node.state = FlightState.REQUEST_PATH
+            node.get_logger().warn('Planner sent a new path, stopping')
+            node.hold_for_new_path()
             return
 
         position = node.pose.position()

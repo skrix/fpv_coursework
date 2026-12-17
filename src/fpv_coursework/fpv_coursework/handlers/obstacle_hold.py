@@ -15,5 +15,8 @@ class ObstacleHoldHandler(FlightStateHandler):
         if node.time_in_state_s() < node.obstacle_hold_s:
             return
 
-        node.get_logger().info('Asking for a path around the obstacle')
+        if node.has_new_path():
+            node.get_logger().info('Following the new path')
+        else:
+            node.get_logger().info('Asking for a path around the obstacle')
         node.state = FlightState.REQUEST_PATH
