@@ -33,7 +33,7 @@ PARAMETER_DEFAULTS = {
     'slowdown_gain': 0.8,
     'control_rate_hz': 10.0,
     'obstacle_hold_s': 2.0,
-    'critical_distance_m': 0.45,
+    'critical_distance_m': 1.0,
     'sector_half_width_deg': 60.0,
 }
 
