@@ -116,3 +116,21 @@ the top of the Gazebo window and drop it on the drone's way. Expect one of:
   new path around it;
 - `Path blocked by a map update, replanning` when SLAM maps it first: the planner sends a new path
   and the drone switches to it.
+
+## Tests
+
+```bash
+cd $WORKSPACE_FOLDER/fpv_coursework/src/fpv_coursework
+python3 -m pytest test -q -m "not linter"   # unit tests
+python3 -m pytest test -q -m linter         # flake8, pep257 and copyright checks
+```
+
+CI runs both on every pull request.
+
+## Stopping
+
+Press Ctrl+C in the launch terminal. If Gazebo or SITL keep running:
+
+```bash
+pkill -f gz; pkill -f arducopter; pkill -f mavproxy
+```
