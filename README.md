@@ -89,3 +89,30 @@ ros2 topic echo /planner/stats
 | | `timeout_mission_s`, `timeout_data_s` | 900, 2 |
 | `planner_node` | `start_snap_m`, `goal_snap_m`, `blockage_margin_m` | 1.0, 0.5, 0.5 |
 | `metrics_node` | `run_tag`, `results_dir` | start time, `~/fpv_runs` |
+
+## Tolerance study
+
+The variant studies `waypoint_tolerance_m` at 0.10, 0.20 and 0.40 m. Run the mission once per
+value, each from a fresh simulation:
+
+```bash
+ros2 launch fpv_coursework coursework.launch.py tolerance:=0.10 run_tag:=tol_0.10
+ros2 launch fpv_coursework coursework.launch.py tolerance:=0.20 run_tag:=tol_0.20
+ros2 launch fpv_coursework coursework.launch.py tolerance:=0.40 run_tag:=tol_0.40
+```
+
+After each run, wait for `Saved run metrics to ...`, stop the launch with Ctrl+C and make sure
+nothing is left running (see [Stopping](#stopping)). Each `~/fpv_runs/tol_*_summary.json` holds
+the tolerance and planner weight, success or failure, mission time, travelled distance, planned
+length, planning time, expanded cells, replans and the error at every waypoint. The report's
+tables and charts are built from these files.
+
+## Obstacles
+
+There is no obstacle spawner: while the drone follows a path, add a box from the shapes toolbar at
+the top of the Gazebo window and drop it on the drone's way. Expect one of:
+
+- `Obstacle ahead, stopping` when the LiDAR sees it first: the drone hovers for 2 s, then asks for a
+  new path around it;
+- `Path blocked by a map update, replanning` when SLAM maps it first: the planner sends a new path
+  and the drone switches to it.
