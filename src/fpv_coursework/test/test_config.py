@@ -46,6 +46,16 @@ def test_rejects_speed_out_of_range(config, speed):
         dataclasses.replace(config, max_speed_mps=speed)
 
 
+@pytest.mark.parametrize(('name', 'value'), [
+    ('planner_algorithm', 'dijkstra'),
+    ('planner_heuristic', 'manhattan'),
+    ('planner_connectivity', 4),
+])
+def test_rejects_planner_settings_not_implemented(config, name, value):
+    with pytest.raises(ValueError, match=name):
+        dataclasses.replace(config, **{name: value})
+
+
 @pytest.mark.parametrize('changes', [
     {'route_waypoints': ((0.0, 0.0),) * 4},
     {'safety_margin_m': 0.3},
