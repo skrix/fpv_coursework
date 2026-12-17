@@ -42,6 +42,8 @@ class PlannerNode(Node):
         start_snap_m = self.declare_parameter('start_snap_m', 1.0).value
         goal_snap_m = self.declare_parameter('goal_snap_m', 0.5).value
         blockage_margin_m = self.declare_parameter('blockage_margin_m', 0.5).value
+        unknown_cost = self.declare_parameter('unknown_cost', 2.0).value
+        unknown_margin_m = self.declare_parameter('unknown_margin_m', 3.0).value
 
         self._grid: Grid | None = None
         self._goal: PoseStamped | None = None
@@ -49,10 +51,11 @@ class PlannerNode(Node):
         self._inflation = CircleInflation(config.safety_margin_m)
         self._blockage_inflation = CircleInflation(blockage_margin_m)
         self._planner = Planner(
-            AStar(config.planner_weight),
+            AStar(config.planner_weight, unknown_cost),
             NearestFree(start_snap_m),
             NearestFree(goal_snap_m),
             Shortcut(SMOOTHING_PASSES[config.smoothing]),
+            unknown_margin_m,
         )
         self._pose = TfPose(self, self._map_frame, base_frame)
 
