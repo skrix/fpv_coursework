@@ -116,3 +116,17 @@ def test_route_reaches_target_outside_the_map(grid_from_rows):
     grid = grid_from_rows(['..'])
     route = planner(RecordingAlgorithm()).plan_route(grid, (0.5, 0.5), (4.5, 0.5))
     assert route == [(0.5, 0.5), (4.5, 0.5)]
+
+
+def test_keeps_searched_cells_before_smoothing(grid_from_rows):
+    grid = grid_from_rows(['.....'])
+    cells = [(0, col) for col in range(5)]
+    path_planner = planner(RecordingAlgorithm(cells), passes=1)
+    path_planner.plan_route(grid, (0.5, 0.5), (4.5, 0.5))
+    assert path_planner.searched == cells
+
+
+def test_skipped_search_keeps_no_cells(grid_from_rows):
+    path_planner = planner(RecordingAlgorithm())
+    path_planner.plan(grid_from_rows(['.#..']), (0, 0), (0, 1))
+    assert path_planner.searched == []
