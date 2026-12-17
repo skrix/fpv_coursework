@@ -14,7 +14,8 @@ from .core.carrot import Carrot
 from .core.config import Config
 from .core.grid import Point
 from .core.linear_slowdown import LinearSlowdown
-from .core.path_follower import PathFollower, Velocity
+from .core.obstacle_check import ObstacleCheck
+from .core.path_follower import PathFollower, STOP, Velocity
 from .core.route import Route
 from .core.scan import Scan
 from .core.state_timer import StateTimer
@@ -32,6 +33,8 @@ PARAMETER_DEFAULTS = {
     'slowdown_gain': 0.8,
     'control_rate_hz': 10.0,
     'obstacle_hold_s': 2.0,
+    'critical_distance_m': 0.45,
+    'sector_half_width_deg': 60.0,
 }
 
 TIMEOUT_DEFAULTS_S = {
@@ -79,6 +82,10 @@ class MissionNode(Node):
         slowdown_gain = self._declare('slowdown_gain')
         control_rate_hz = self._declare('control_rate_hz')
         self.obstacle_hold_s = self._declare('obstacle_hold_s')
+        self._obstacles = ObstacleCheck(
+            math.radians(self._declare('sector_half_width_deg')),
+            self._declare('critical_distance_m'),
+        )
         self._declare_timeouts()
 
         self.state = FlightState.WAITING_FOR_SYSTEM
@@ -230,6 +237,17 @@ class MissionNode(Node):
 
     def report(self, event: str, **data) -> None:
         self.events_publisher.publish(Messages.to_json({'event': event, **data}))
+
+    def obstacle_ahead(self, velocity: Velocity) -> bool:
+        if self.scan is None or self.odometry is None:
+            return False
+        return self._obstacles.ahead(self.scan, Messages.yaw(self.odometry.pose.pose), velocity)
+
+    def hold_for_obstacle(self) -> None:
+        self.publish_velocity(STOP)
+        self.follower.clear()
+        self.goal = None
+        self.state = FlightState.OBSTACLE_HOLD
 
     def time_in_state_s(self) -> float:
         return self._state_timer.elapsed_s(self._now_s())
