@@ -1,5 +1,6 @@
 from fpv_coursework.core.algorithm import Algorithm
 from fpv_coursework.core.nearest_free import NearestFree
+from fpv_coursework.core.plan_failure import PlanFailure
 from fpv_coursework.core.planner import Planner
 from fpv_coursework.core.shortcut import Shortcut
 import pytest
@@ -130,3 +131,44 @@ def test_skipped_search_keeps_no_cells(grid_from_rows):
     path_planner = planner(RecordingAlgorithm())
     path_planner.plan(grid_from_rows(['.#..']), (0, 0), (0, 1))
     assert path_planner.searched == []
+
+
+class FailingAlgorithm(Algorithm):
+    expanded = 0
+
+    def search(self, grid, start, goal):
+        return None
+
+
+@pytest.mark.parametrize('start, target, failure', [
+    ((0.5, 0.5), (3.5, 0.5), PlanFailure.START_BLOCKED),
+    ((3.5, 0.5), (0.5, 0.5), PlanFailure.GOAL_BLOCKED),
+])
+def test_route_names_the_endpoint_snap_could_not_free(grid_from_rows, start, target, failure):
+    path_planner = planner(RecordingAlgorithm(), start_snap_m=1.0, goal_snap_m=1.0)
+    assert path_planner.plan_route(grid_from_rows(['##..']), start, target) is None
+    assert path_planner.failure is failure
+
+
+@pytest.mark.parametrize('start, goal, failure', [
+    ((0, 1), (0, 0), PlanFailure.START_BLOCKED),
+    ((0, 0), (0, 1), PlanFailure.GOAL_BLOCKED),
+])
+def test_plan_names_the_blocked_endpoint(grid_from_rows, start, goal, failure):
+    path_planner = planner(RecordingAlgorithm())
+    path_planner.plan(grid_from_rows(['.#..']), start, goal)
+    assert path_planner.failure is failure
+
+
+def test_failed_search_is_no_route(grid_from_rows):
+    path_planner = planner(FailingAlgorithm())
+    assert path_planner.plan_route(grid_from_rows(['....']), (0.5, 0.5), (3.5, 0.5)) is None
+    assert path_planner.failure is PlanFailure.NO_ROUTE
+
+
+def test_found_route_clears_the_last_failure(grid_from_rows):
+    grid = grid_from_rows(['.#..'])
+    path_planner = planner(RecordingAlgorithm())
+    path_planner.plan_route(grid, (0.5, 0.5), (1.5, 0.5))
+    assert path_planner.plan_route(grid, (2.5, 0.5), (3.5, 0.5))
+    assert path_planner.failure is None
