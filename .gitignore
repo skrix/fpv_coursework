@@ -31,9 +31,5 @@ __pycache__/
 .coverage
 report_figures/
 
-# Local run logs and screenshots
-docs/debug/
-
-# Local coursework materials
-docs/implementation_plan.md
-docs/pdfs/
+# Local coursework materials, run logs and screenshots
+docs/
