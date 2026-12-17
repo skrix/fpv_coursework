@@ -20,7 +20,7 @@ ARGUMENTS = [
     DeclareLaunchArgument('sim', default_value='true',
                           description='start Gazebo, ArduPilot SITL and the ROS bridge'),
     DeclareLaunchArgument('rviz', default_value='true',
-                          description='start RViz from the simulation bringup'),
+                          description='start RViz with the coursework view'),
     DeclareLaunchArgument('mission', default_value='true',
                           description='start the mission after the simulation has settled'),
     DeclareLaunchArgument('tolerance', default_value=str(VARIANT.waypoint_tolerance_m),
@@ -34,6 +34,7 @@ def generate_launch_description() -> LaunchDescription:
     return LaunchDescription([
         *ARGUMENTS,
         simulation(),
+        rviz(),
         slam(),
         planner(),
         metrics(),
@@ -45,9 +46,15 @@ def simulation() -> IncludeLaunchDescription:
     bringup = share_file('ardupilot_gz_bringup', 'launch', 'iris_maze.launch.py')
     return IncludeLaunchDescription(
         PythonLaunchDescriptionSource(bringup),
-        launch_arguments={'rviz': argument('rviz')}.items(),
+        launch_arguments={'rviz': 'false'}.items(),
         condition=IfCondition(argument('sim')),
     )
+
+
+def rviz() -> Node:
+    config = share_file(PACKAGE, 'config', 'coursework.rviz')
+    return Node(package='rviz2', executable='rviz2', arguments=['-d', config],
+                parameters=[SIM_TIME], condition=IfCondition(argument('rviz')))
 
 
 def slam() -> Node:

@@ -64,7 +64,7 @@ saved the run summary.
 | Argument | Default | Meaning |
 |---|---|---|
 | `sim` | `true` | start Gazebo, ArduPilot SITL and the ROS bridge |
-| `rviz` | `true` | start RViz from the simulation bringup |
+| `rviz` | `true` | start RViz with the coursework view (map, LiDAR, route, planned path, goal) |
 | `mission` | `true` | start `mission_node` after the delay |
 | `tolerance` | from `settings.json` (0.2) | waypoint tolerance in m |
 | `run_tag` | start time | name of the run summary file |
