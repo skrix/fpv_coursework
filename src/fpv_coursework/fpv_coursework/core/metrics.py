@@ -19,6 +19,7 @@ class Metrics:
         self._travelled_m = 0.0
         self._plans: list[dict] = []
         self._errors_m: list[float] = []
+        self._nearest_obstacle_m = math.inf
 
     @property
     def running(self) -> bool:
@@ -47,6 +48,10 @@ class Metrics:
     def waypoint(self, error_m: float) -> None:
         self._errors_m.append(error_m)
 
+    def obstacle(self, distance_m: float) -> None:
+        if self.running:
+            self._nearest_obstacle_m = min(self._nearest_obstacle_m, distance_m)
+
     def summary(self) -> dict:
         found = [stats for stats in self._plans if stats['found']]
         return {
@@ -62,6 +67,7 @@ class Metrics:
             'waypoint_errors_m': self._errors_m,
             'mean_error_m': mean(self._errors_m) if self._errors_m else None,
             'max_error_m': max(self._errors_m, default=None),
+            'min_obstacle_distance_m': self._min_obstacle_m(),
         }
 
     def save(self, path: str) -> None:
@@ -73,3 +79,6 @@ class Metrics:
         if self._started_s is None or self._finished_s is None:
             return None
         return self._finished_s - self._started_s
+
+    def _min_obstacle_m(self) -> float | None:
+        return None if math.isinf(self._nearest_obstacle_m) else self._nearest_obstacle_m
