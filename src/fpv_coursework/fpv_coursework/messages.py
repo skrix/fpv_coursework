@@ -43,6 +43,11 @@ class Messages:
         return PoseStamped(header=header, pose=Pose(position=position))
 
     @staticmethod
+    def to_route(header: Header, points: list[Point], altitude_m: float) -> Path:
+        poses = [Messages.to_goal(header, point, altitude_m) for point in points]
+        return Path(header=header, poses=poses)
+
+    @staticmethod
     def to_points(path: Path) -> list[Point]:
         return [Messages.position(pose.pose) for pose in path.poses]
 

@@ -3,9 +3,9 @@ import math
 from ardupilot_msgs.msg import Status
 from ardupilot_msgs.srv import ArmMotors, ModeSwitch, Takeoff
 from geometry_msgs.msg import PoseStamped, TwistStamped
-from nav_msgs.msg import Odometry, Path
+from nav_msgs.msg import OccupancyGrid, Odometry, Path
 from rclpy.node import Node
-from rclpy.qos import qos_profile_sensor_data
+from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
 from sensor_msgs.msg import LaserScan
 from std_msgs.msg import Header, String
 from std_srvs.srv import Trigger
@@ -63,6 +63,8 @@ LANDING_STATES = (
     FlightState.WAITING_FOR_LANDING,
 )
 
+LATCHED_QOS = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+
 
 class MissionNode(Node):
     GUIDED_MODE = 4
@@ -99,6 +101,7 @@ class MissionNode(Node):
         self.status = None
         self.odometry = None
         self.scan: Scan | None = None
+        self.map_received = False
         self.route: Route | None = None
         self.pose = TfPose(self, self.map_frame, base_frame)
         self.goal: PoseStamped | None = None
@@ -131,7 +134,15 @@ class MissionNode(Node):
             qos_profile_sensor_data,
         )
 
+        self.map_subscription = self.create_subscription(
+            OccupancyGrid,
+            '/map',
+            self.map_callback,
+            LATCHED_QOS,
+        )
+
         self.goal_publisher = self.create_publisher(PoseStamped, '/mission/goal', 10)
+        self.route_publisher = self.create_publisher(Path, '/mission/waypoints', LATCHED_QOS)
         self.velocity_publisher = self.create_publisher(TwistStamped, '/ap/v1/cmd_vel', 10)
         self.events_publisher = self.create_publisher(String, '/mission/events', 10)
 
@@ -198,6 +209,9 @@ class MissionNode(Node):
         self.scan = Messages.to_scan(message)
         self._received_s['scan'] = self._now_s()
 
+    def map_callback(self, message: OccupancyGrid) -> None:
+        self.map_received = True
+
     def path_callback(self, message: Path) -> None:
         if self.goal is not None and message.header.stamp == self.goal.header.stamp:
             self.planned_path = Messages.to_points(message)
@@ -215,6 +229,9 @@ class MissionNode(Node):
         self.route = Route.from_offsets(start, config.route_waypoints, config.route_offset_sign)
         targets = ', '.join(f'({x:.2f}, {y:.2f})' for x, y in self.route.targets)
         self.get_logger().info(f'Route from ({start[0]:.2f}, {start[1]:.2f}): {targets}')
+        points = [start, *self.route.targets]
+        route = Messages.to_route(self.header(), points, self.takeoff_altitude_m)
+        self.route_publisher.publish(route)
 
     def request_path(self, target: Point) -> None:
         self.goal = Messages.to_goal(self.header(), target, self.takeoff_altitude_m)
