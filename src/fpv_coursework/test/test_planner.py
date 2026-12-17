@@ -101,3 +101,12 @@ def test_route_is_none_when_snap_finds_no_cell(grid_from_rows):
 def test_algorithm_interface_is_abstract():
     with pytest.raises(TypeError):
         Algorithm()
+
+
+@pytest.mark.parametrize('passes, points', [(0, 5), (1, 2)])
+def test_route_is_smoothed(grid_from_rows, passes, points):
+    grid = grid_from_rows(['.....'])
+    algorithm = RecordingAlgorithm([(0, col) for col in range(5)])
+    route = planner(algorithm, passes=passes).plan_route(grid, (0.5, 0.5), (4.5, 0.5))
+    assert len(route) == points
+    assert (route[0], route[-1]) == ((0.5, 0.5), (4.5, 0.5))
