@@ -105,8 +105,9 @@ ros2 launch fpv_coursework coursework.launch.py tolerance:=0.40 run_tag:=tol_0.4
 After each run, wait for `Saved run metrics to ...`, stop the launch with Ctrl+C and make sure
 nothing is left running (see [Stopping](#stopping)). Each `~/fpv_runs/tol_*_summary.json` holds
 the tolerance and planner weight, success or failure, mission time, travelled distance, planned
-length, planning time, expanded cells, replans and the error at every waypoint. The report's
-tables and charts are built from these files.
+length, planning time, expanded cells, straight and diagonal moves, turns, replans, the minimum
+obstacle distance and the error at every waypoint with its mean and maximum. The report's tables
+and charts are built from these files.
 
 ## Obstacles
 
