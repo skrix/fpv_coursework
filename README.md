@@ -90,7 +90,7 @@ ros2 topic echo /planner/stats
 | `mission_node` | `takeoff_altitude_m` | 2.0 |
 | | `lookahead_m`, `slowdown_gain` | 0.5, 0.8 |
 | | `waypoint_tolerance_m` | from `settings.json` |
-| | `critical_distance_m`, `corridor_half_width_m`, `obstacle_hold_s` | 1.0, 0.4, 2.0 |
+| | `critical_distance_m`, `corridor_half_width_m`, `obstacle_hold_s` | 0.7, 0.4, 2.0 |
 | | `timeout_system_s`, `timeout_prearm_s`, `timeout_takeoff_s` | 120, 120, 40 |
 | | `timeout_no_path_s`, `timeout_segment_s`, `timeout_landing_s` | 15, 120, 60 |
 | | `timeout_mission_s`, `timeout_data_s` | 900, 2 |
