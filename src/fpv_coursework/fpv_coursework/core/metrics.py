@@ -54,13 +54,17 @@ class Metrics:
 
     def summary(self) -> dict:
         found = [stats for stats in self._plans if stats['found']]
+        initial = [stats for stats in found if not stats['replan']]
         return {
             **self._parameters,
             'success': self._finished_s is not None and self._failure is None,
             'failure': self._failure,
             'mission_time_s': self._mission_time_s(),
             'travelled_m': self._travelled_m,
-            'planned_length_m': sum(stats['length_m'] for stats in found if not stats['replan']),
+            'planned_length_m': sum(stats['length_m'] for stats in initial),
+            'straight_moves': sum(stats['straight_moves'] for stats in initial),
+            'diagonal_moves': sum(stats['diagonal_moves'] for stats in initial),
+            'turns': sum(stats['turns'] for stats in initial),
             'planning_time_ms': sum(stats['planning_time_ms'] for stats in self._plans),
             'expanded': sum(stats['expanded'] for stats in self._plans),
             'replans': sum(1 for stats in found if stats['replan']),
