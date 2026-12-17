@@ -153,8 +153,10 @@ Expect one of:
 
 - `Obstacle ahead, stopping` when the LiDAR sees it first: the drone hovers for 2 s, then asks for a
   new path around it;
-- `Path blocked by a map update, replanning` when SLAM maps it first: the planner sends a new path
-  and the drone switches to it.
+- `Path blocked by a map update, replanning` when SLAM maps it first: the planner sends a new path,
+  the drone stops (`Planner sent a new path, stopping`), hovers for 2 s and then follows it.
+
+The same stop happens when the map shows a new wall across the path during an ordinary flight.
 
 ## Tests
 
