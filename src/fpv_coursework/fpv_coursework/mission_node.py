@@ -5,6 +5,8 @@ from ardupilot_msgs.srv import ArmMotors, ModeSwitch, Takeoff
 from geometry_msgs.msg import PoseStamped, TwistStamped
 from nav_msgs.msg import Odometry, Path
 from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
+from sensor_msgs.msg import LaserScan
 from std_msgs.msg import Header, String
 from std_srvs.srv import Trigger
 
@@ -14,6 +16,7 @@ from .core.grid import Point
 from .core.linear_slowdown import LinearSlowdown
 from .core.path_follower import PathFollower, Velocity
 from .core.route import Route
+from .core.scan import Scan
 from .core.state_timer import StateTimer
 from .flight_state import FlightState
 from .handlers import HANDLERS
@@ -85,6 +88,7 @@ class MissionNode(Node):
 
         self.status = None
         self.odometry = None
+        self.scan: Scan | None = None
         self.route: Route | None = None
         self.pose = TfPose(self, self.map_frame, base_frame)
         self.goal: PoseStamped | None = None
@@ -108,6 +112,13 @@ class MissionNode(Node):
             '/odometry',
             self.odometry_callback,
             10,
+        )
+
+        self.scan_subscription = self.create_subscription(
+            LaserScan,
+            '/scan',
+            self.scan_callback,
+            qos_profile_sensor_data,
         )
 
         self.goal_publisher = self.create_publisher(PoseStamped, '/mission/goal', 10)
@@ -172,6 +183,10 @@ class MissionNode(Node):
     def odometry_callback(self, message):
         self.odometry = message
         self._received_s['odometry'] = self._now_s()
+
+    def scan_callback(self, message: LaserScan) -> None:
+        self.scan = Messages.to_scan(message)
+        self._received_s['scan'] = self._now_s()
 
     def path_callback(self, message: Path) -> None:
         if self.goal is not None and message.header.stamp == self.goal.header.stamp:
