@@ -178,3 +178,18 @@ Press Ctrl+C in the launch terminal. If Gazebo or SITL keep running:
 ```bash
 pkill -f gz; pkill -f arducopter; pkill -f mavproxy
 ```
+
+## Sources
+
+1. Hart P. E., Nilsson N. J., Raphael B. A Formal Basis for the Heuristic Determination of Minimum
+   Cost Paths. IEEE Transactions on Systems Science and Cybernetics. 1968. Vol. 4, no. 2.
+   P. 100–107.
+2. Pohl I. Heuristic search viewed as path finding in a graph. Artificial Intelligence. 1970.
+   Vol. 1, no. 3–4. P. 193–204.
+3. Macenski S., Jambrecic I. SLAM Toolbox: SLAM for the dynamic world. Journal of Open Source
+   Software. 2021. Vol. 6, no. 61. 2783.
+4. Macenski S., Foote T., Gerkey B., Lalancette C., Woodall W. Robot Operating System 2: Design,
+   architecture, and uses in the wild. Science Robotics. 2022. Vol. 7, no. 66.
+5. ArduPilot Dev Team. ROS 2 with Gazebo. URL: https://ardupilot.org/dev/docs/ros2-gazebo.html
+6. Open Robotics. Gazebo Harmonic documentation. URL: https://gazebosim.org/docs/harmonic
+7. Open Robotics. ROS 2 Humble documentation. URL: https://docs.ros.org/en/humble/
