@@ -98,8 +98,6 @@ ros2 topic echo /planner/stats
 | `planner_node` | `start_snap_m`, `goal_snap_m`, `blockage_margin_m` | 1.0, 0.5, 0.5 |
 | | `unknown_cost`, `unknown_margin_m` | 2.0, 3.0 |
 | `metrics_node` | `run_tag`, `results_dir` | start time, `~/fpv_runs` |
-| `obstacle_node` | `name`, `x`, `y`, `z`, `seed` | `obstacle`, random, random, 1.5, random |
-| | `min_ahead_m`, `max_ahead_m`, `step_m`, `wall_clearance_m`, `radius_m` | 2.0, 4.0, 0.25, 0.5, 0.22 |
 
 ## Tolerance study
 
@@ -134,15 +132,7 @@ Spawn a 0.3 × 0.3 × 3 m column (`config/obstacle.sdf`, tall enough to cross th
 altitude) at that point; give each obstacle its own name:
 
 ```bash
-ros2 run fpv_coursework obstacle_node --ros-args -p name:=box1 -p x:=<x> -p y:=<y>
-```
-
-Without `x` and `y`, `obstacle_node` waits for the next planned path during the flight and puts the
-column at a random point on it, 2–4 m ahead of the drone, at least 0.5 m from walls, and only
-where the planner still finds a way around it. Set `seed` to repeat the same choice:
-
-```bash
-ros2 run fpv_coursework obstacle_node --ros-args -p name:=box2
+ros2 run fpv_coursework obstacle box1 <x> <y>
 ```
 
 For the static obstacle, launch without the mission and spawn the column in the open, already
