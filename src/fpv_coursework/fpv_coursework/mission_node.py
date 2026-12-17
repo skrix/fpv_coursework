@@ -34,7 +34,7 @@ PARAMETER_DEFAULTS = {
     'control_rate_hz': 10.0,
     'obstacle_hold_s': 2.0,
     'critical_distance_m': 1.0,
-    'sector_half_width_deg': 60.0,
+    'corridor_half_width_m': 0.4,
 }
 
 TIMEOUT_DEFAULTS_S = {
@@ -85,7 +85,7 @@ class MissionNode(Node):
         control_rate_hz = self._declare('control_rate_hz')
         self.obstacle_hold_s = self._declare('obstacle_hold_s')
         self._obstacles = ObstacleCheck(
-            math.radians(self._declare('sector_half_width_deg')),
+            self._declare('corridor_half_width_m'),
             self._declare('critical_distance_m'),
         )
         self._declare_timeouts()
