@@ -7,6 +7,11 @@ from .grid import Point
 MIN_WAYPOINTS = 4
 MIN_SAFETY_MARGIN_M = 0.3
 MAX_SPEED_RANGE_MPS = (0.3, 1.0)
+IMPLEMENTED_PLANNER = {
+    'planner_algorithm': 'weighted_astar',
+    'planner_heuristic': 'octile',
+    'planner_connectivity': 8,
+}
 
 
 @dataclass(frozen=True)
@@ -26,6 +31,7 @@ class Config:
         self._check_waypoints()
         self._check_safety_margin()
         self._check_max_speed()
+        self._check_planner()
 
     @classmethod
     def from_file(cls, path: str | Path) -> 'Config':
@@ -69,3 +75,9 @@ class Config:
         if not low <= self.max_speed_mps <= high:
             raise ValueError(
                 f'max_speed_mps must be within {low}..{high}, got {self.max_speed_mps}')
+
+    def _check_planner(self) -> None:
+        for name, implemented in IMPLEMENTED_PLANNER.items():
+            value = getattr(self, name)
+            if value != implemented:
+                raise ValueError(f'{name} must be {implemented!r} (implemented), got {value!r}')
