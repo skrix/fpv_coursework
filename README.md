@@ -163,14 +163,14 @@ python3 -m pytest test -q -m "not linter"   # unit tests
 python3 -m pytest test -q -m linter         # flake8, pep257 and copyright checks
 ```
 
+CI runs the unit tests and the linters on every pull request.
+
 Coverage of the ROS-free core:
 
 ```bash
 python3 -m coverage run --source=fpv_coursework/core -m pytest test -q -m "not linter"
 python3 -m coverage report
 ```
-
-CI runs both on every pull request.
 
 ## Stopping
 
