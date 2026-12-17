@@ -18,4 +18,4 @@ class Blockage:
 
     @staticmethod
     def _blocked(grid: Grid, point: Point) -> bool:
-        return not grid.is_free(grid.world_to_cell(*point))
+        return grid.is_blocked(grid.world_to_cell(*point))

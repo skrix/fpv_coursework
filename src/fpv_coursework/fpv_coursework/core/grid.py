@@ -51,6 +51,9 @@ class Grid:
     def is_free(self, cell: Cell) -> bool:
         return self.in_bounds(cell) and not bool(self.blocked[cell])
 
+    def is_blocked(self, cell: Cell) -> bool:
+        return self.in_bounds(cell) and bool(self.blocked[cell])
+
     def cells_covering(self, distance_m: float) -> int:
         return max(0, math.ceil(self._cells(distance_m)))
 
