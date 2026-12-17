@@ -29,3 +29,6 @@ __pycache__/
 # Coverage and report output
 .coverage
 report_figures/
+
+# Local run logs and screenshots
+docs/debug/
