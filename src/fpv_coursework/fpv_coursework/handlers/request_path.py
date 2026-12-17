@@ -19,7 +19,8 @@ class RequestPathHandler(FlightStateHandler):
             return
 
         if not path:
-            node.fail(f'No path to waypoint {node.route.index + 1}')
+            node.get_logger().warn(
+                f'No path to waypoint {node.route.index + 1} yet, waiting for a map update')
             return
 
         node.follower.set_path(path)

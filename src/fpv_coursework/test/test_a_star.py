@@ -104,3 +104,19 @@ def test_expanded_counts_closed_cells_of_last_search(grid_from_rows):
 
 def test_no_search_has_nothing_expanded():
     assert AStar().expanded == 0
+
+
+def test_unknown_cells_are_avoided_when_they_cost_more(grid_from_rows):
+    grid = grid_from_rows(['.???.', '.....'])
+    path = AStar(unknown_cost=2.0).search(grid, (0, 0), (0, 4))
+    assert all(not grid.is_unknown(cell) for cell in path)
+
+
+def test_unknown_cells_at_normal_cost_are_crossed(grid_from_rows):
+    grid = grid_from_rows(['.???.', '.....'])
+    assert AStar().search(grid, (0, 0), (0, 4)) == [(0, col) for col in range(5)]
+
+
+def test_rejects_unknown_cost_below_one():
+    with pytest.raises(ValueError):
+        AStar(unknown_cost=0.5)

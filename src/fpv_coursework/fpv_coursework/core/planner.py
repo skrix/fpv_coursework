@@ -7,11 +7,12 @@ from .snap import Snap
 class Planner:
 
     def __init__(self, algorithm: Algorithm, start_snap: Snap, goal_snap: Snap,
-                 smoother: Smoother) -> None:
+                 smoother: Smoother, unknown_margin_m: float = 0.0) -> None:
         self._algorithm = algorithm
         self._start_snap = start_snap
         self._goal_snap = goal_snap
         self._smoother = smoother
+        self._unknown_margin_m = unknown_margin_m
         self.expanded = 0
 
     def plan(self, grid: Grid, start: Cell, goal: Cell) -> list[Cell] | None:
@@ -24,6 +25,7 @@ class Planner:
 
     def plan_route(self, grid: Grid, start: Point, target: Point) -> list[Point] | None:
         self.expanded = 0
+        grid = grid.extended_to([start, target], self._unknown_margin_m)
         start_cell = self._start_snap.cell(grid, start)
         goal_cell = self._goal_snap.cell(grid, target)
         if start_cell is None or goal_cell is None:

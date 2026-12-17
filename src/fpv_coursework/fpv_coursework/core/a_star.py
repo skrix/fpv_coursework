@@ -21,10 +21,13 @@ MOVES = (
 
 class AStar(Algorithm):
 
-    def __init__(self, weight: float = 1.0) -> None:
+    def __init__(self, weight: float = 1.0, unknown_cost: float = 1.0) -> None:
         if weight < 0.0:
             raise ValueError(f'weight must be non-negative, got {weight}')
+        if unknown_cost < 1.0:
+            raise ValueError(f'unknown_cost must be at least 1, got {unknown_cost}')
         self._weight = weight
+        self._unknown_cost = unknown_cost
         self._goal: Cell = (0, 0)
         self._frontier: list[tuple[float, int, Cell]] = []
         self._best_cost: dict[Cell, float] = {}
@@ -75,7 +78,7 @@ class AStar(Algorithm):
         for d_row, d_col in MOVES:
             neighbour = (row + d_row, col + d_col)
             if grid.is_free(neighbour) and self._corners_free(grid, cell, d_row, d_col):
-                yield neighbour, self._step_cost(d_row, d_col)
+                yield neighbour, self._step_cost(d_row, d_col) * self._cell_cost(grid, neighbour)
 
     @staticmethod
     def _corners_free(grid: Grid, cell: Cell, d_row: int, d_col: int) -> bool:
@@ -83,6 +86,9 @@ class AStar(Algorithm):
             return True
         row, col = cell
         return grid.is_free((row + d_row, col)) and grid.is_free((row, col + d_col))
+
+    def _cell_cost(self, grid: Grid, cell: Cell) -> float:
+        return self._unknown_cost if grid.is_unknown(cell) else 1.0
 
     @staticmethod
     def _step_cost(d_row: int, d_col: int) -> float:

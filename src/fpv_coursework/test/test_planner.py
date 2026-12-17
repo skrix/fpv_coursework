@@ -110,3 +110,9 @@ def test_route_is_smoothed(grid_from_rows, passes, points):
     route = planner(algorithm, passes=passes).plan_route(grid, (0.5, 0.5), (4.5, 0.5))
     assert len(route) == points
     assert (route[0], route[-1]) == ((0.5, 0.5), (4.5, 0.5))
+
+
+def test_route_reaches_target_outside_the_map(grid_from_rows):
+    grid = grid_from_rows(['..'])
+    route = planner(RecordingAlgorithm()).plan_route(grid, (0.5, 0.5), (4.5, 0.5))
+    assert route == [(0.5, 0.5), (4.5, 0.5)]

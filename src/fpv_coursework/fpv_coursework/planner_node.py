@@ -42,6 +42,8 @@ class PlannerNode(Node):
         start_snap_m = self.declare_parameter('start_snap_m', 1.0).value
         goal_snap_m = self.declare_parameter('goal_snap_m', 0.5).value
         blockage_margin_m = self.declare_parameter('blockage_margin_m', 0.5).value
+        unknown_cost = self.declare_parameter('unknown_cost', 2.0).value
+        unknown_margin_m = self.declare_parameter('unknown_margin_m', 3.0).value
 
         self._grid: Grid | None = None
         self._goal: PoseStamped | None = None
@@ -49,10 +51,11 @@ class PlannerNode(Node):
         self._inflation = CircleInflation(config.safety_margin_m)
         self._blockage_inflation = CircleInflation(blockage_margin_m)
         self._planner = Planner(
-            AStar(config.planner_weight),
+            AStar(config.planner_weight, unknown_cost),
             NearestFree(start_snap_m),
             NearestFree(goal_snap_m),
             Shortcut(SMOOTHING_PASSES[config.smoothing]),
+            unknown_margin_m,
         )
         self._pose = TfPose(self, self._map_frame, base_frame)
 
@@ -64,7 +67,10 @@ class PlannerNode(Node):
     def _on_map(self, message: OccupancyGrid) -> None:
         grid = Messages.to_grid(message)
         self._grid = self._inflation.apply(grid)
-        self._replan_if_blocked(grid)
+        if self._waiting_for_path():
+            self._plan_to_goal()
+        else:
+            self._replan_if_blocked(grid)
 
     def _on_goal(self, goal: PoseStamped) -> None:
         if not self._has_map() or not self._in_map_frame(goal):
@@ -92,6 +98,9 @@ class PlannerNode(Node):
             'length_m': Polyline(self._path).length_m if self._path else 0.0,
         }
         self._stats_publisher.publish(Messages.to_json(stats))
+
+    def _waiting_for_path(self) -> bool:
+        return self._goal is not None and not self._path
 
     def _replan_if_blocked(self, grid: Grid) -> None:
         if self._path_blocked(grid):
