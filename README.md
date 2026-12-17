@@ -15,7 +15,9 @@ ArduPilot quadcopter flying through the Gazebo maze on a map that slam_toolbox b
 | `metrics_node` | Records one run from `/mission/events`, `/planner/stats` and `/odometry` and writes `~/fpv_runs/<run_tag>_summary.json`. |
 
 The variant values (route offsets, algorithm and weight, safety margin, speed, waypoint tolerance,
-smoothing mode) live in `src/fpv_coursework/config/settings.json`.
+smoothing mode) live in `src/fpv_coursework/config/settings.json`. Each route point follows the
+methodology formula `x = x0 − Δx`, `y = y0 − Δy` from the start pose `(x0, y0)`, and the drone
+visits the points in order.
 
 ## Prerequisites
 
