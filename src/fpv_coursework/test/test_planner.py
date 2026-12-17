@@ -1,6 +1,7 @@
 from fpv_coursework.core.algorithm import Algorithm
 from fpv_coursework.core.nearest_free import NearestFree
 from fpv_coursework.core.planner import Planner
+from fpv_coursework.core.shortcut import Shortcut
 import pytest
 
 
@@ -16,8 +17,9 @@ class RecordingAlgorithm(Algorithm):
         return self.path or [start, goal]
 
 
-def planner(algorithm, start_snap_m=0.0, goal_snap_m=0.0):
-    return Planner(algorithm, NearestFree(start_snap_m), NearestFree(goal_snap_m))
+def planner(algorithm, start_snap_m=0.0, goal_snap_m=0.0, passes=0):
+    return Planner(algorithm, NearestFree(start_snap_m), NearestFree(goal_snap_m),
+                   Shortcut(passes))
 
 
 def test_runs_algorithm_for_free_endpoints(grid_from_rows):

@@ -1,14 +1,17 @@
 from .algorithm import Algorithm
 from .grid import Cell, Grid, Point
+from .smoother import Smoother
 from .snap import Snap
 
 
 class Planner:
 
-    def __init__(self, algorithm: Algorithm, start_snap: Snap, goal_snap: Snap) -> None:
+    def __init__(self, algorithm: Algorithm, start_snap: Snap, goal_snap: Snap,
+                 smoother: Smoother) -> None:
         self._algorithm = algorithm
         self._start_snap = start_snap
         self._goal_snap = goal_snap
+        self._smoother = smoother
         self.expanded = 0
 
     def plan(self, grid: Grid, start: Cell, goal: Cell) -> list[Cell] | None:
@@ -28,6 +31,7 @@ class Planner:
         cells = self.plan(grid, start_cell, goal_cell)
         if cells is None:
             return None
+        cells = self._smoother.smooth(grid, cells)
         middle = [grid.cell_to_world(cell) for cell in cells[1:-1]]
         return [start, *middle, self._route_end(grid, target, goal_cell)]
 

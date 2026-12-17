@@ -15,6 +15,7 @@ from .core.grid import Grid, Point
 from .core.nearest_free import NearestFree
 from .core.planner import Planner
 from .core.polyline import Polyline
+from .core.shortcut import Shortcut
 from .messages import Messages
 from .package_files import PackageFiles
 from .tf_pose import TfPose
@@ -26,6 +27,7 @@ STATS_TOPIC = '/planner/stats'
 MAP_QOS = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
 QUEUE_SIZE = 10
 MS_PER_S = 1000.0
+SMOOTHING_PASSES = {'off': 0, 'once': 1, 'until_stable': 50}
 
 
 class PlannerNode(Node):
@@ -46,8 +48,12 @@ class PlannerNode(Node):
         self._path: list[Point] = []
         self._inflation = CircleInflation(config.safety_margin_m)
         self._blockage_inflation = CircleInflation(blockage_margin_m)
-        algorithm = AStar(config.planner_weight)
-        self._planner = Planner(algorithm, NearestFree(start_snap_m), NearestFree(goal_snap_m))
+        self._planner = Planner(
+            AStar(config.planner_weight),
+            NearestFree(start_snap_m),
+            NearestFree(goal_snap_m),
+            Shortcut(SMOOTHING_PASSES[config.smoothing]),
+        )
         self._pose = TfPose(self, self._map_frame, base_frame)
 
         self.create_subscription(OccupancyGrid, MAP_TOPIC, self._on_map, MAP_QOS)
