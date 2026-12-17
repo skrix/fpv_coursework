@@ -4,13 +4,17 @@ from fpv_coursework.core.metrics import Metrics
 import pytest
 
 
-def stats(replan=False, found=True, time_ms=2.0, expanded=10, length_m=5.0):
+def stats(replan=False, found=True, time_ms=2.0, expanded=10, length_m=5.0,
+          moves=(4, 2), turns=1):
     return {
         'replan': replan,
         'found': found,
         'planning_time_ms': time_ms,
         'expanded': expanded,
         'length_m': length_m,
+        'straight_moves': moves[0],
+        'diagonal_moves': moves[1],
+        'turns': turns,
     }
 
 
@@ -97,3 +101,29 @@ def test_start_settings_join_the_parameters():
     summary = metrics.summary()
     assert summary['planner_weight'] == 1.5
     assert summary['waypoint_tolerance_m'] == 0.4
+
+
+def test_route_shape_counts_only_initial_plans():
+    metrics = running()
+    metrics.plan(stats(moves=(4, 2), turns=1))
+    metrics.plan(stats(moves=(6, 1), turns=3))
+    metrics.plan(stats(replan=True, moves=(9, 9), turns=9))
+    metrics.plan(stats(found=False, moves=(9, 9), turns=9))
+    summary = metrics.summary()
+    assert (summary['straight_moves'], summary['diagonal_moves']) == (10, 3)
+    assert summary['turns'] == 4
+
+
+def test_nearest_obstacle_is_the_smallest_reading_while_running():
+    metrics = Metrics({})
+    metrics.obstacle(0.1)
+    metrics.start(0.0)
+    metrics.obstacle(1.5)
+    metrics.obstacle(0.8)
+    metrics.finish(10.0, None)
+    metrics.obstacle(0.2)
+    assert metrics.summary()['min_obstacle_distance_m'] == pytest.approx(0.8)
+
+
+def test_no_obstacle_readings_have_no_distance():
+    assert running().summary()['min_obstacle_distance_m'] is None

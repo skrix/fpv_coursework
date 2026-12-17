@@ -5,15 +5,19 @@ import time
 from nav_msgs.msg import Odometry
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
+from sensor_msgs.msg import LaserScan
 from std_msgs.msg import String
 
 from .core.config import Config
 from .core.metrics import Metrics
+from .messages import Messages
 from .package_files import PackageFiles
 
 EVENTS_TOPIC = '/mission/events'
 STATS_TOPIC = '/planner/stats'
 ODOMETRY_TOPIC = '/odometry'
+SCAN_TOPIC = '/scan'
 QUEUE_SIZE = 10
 RUN_TAG_FORMAT = '%Y%m%d_%H%M%S'
 SECONDS_PER_NANOSECOND = 1e-9
@@ -39,6 +43,7 @@ class MetricsNode(Node):
         self.create_subscription(String, EVENTS_TOPIC, self._on_event, QUEUE_SIZE)
         self.create_subscription(String, STATS_TOPIC, self._on_stats, QUEUE_SIZE)
         self.create_subscription(Odometry, ODOMETRY_TOPIC, self._on_odometry, QUEUE_SIZE)
+        self.create_subscription(LaserScan, SCAN_TOPIC, self._on_scan, qos_profile_sensor_data)
         self.get_logger().info(f'Recording run to {self._path}')
 
     def _on_event(self, message: String) -> None:
@@ -58,6 +63,9 @@ class MetricsNode(Node):
     def _on_odometry(self, message: Odometry) -> None:
         position = message.pose.pose.position
         self._metrics.position((position.x, position.y))
+
+    def _on_scan(self, message: LaserScan) -> None:
+        self._metrics.obstacle(Messages.to_scan(message).nearest_m())
 
     def _save(self) -> None:
         try:
