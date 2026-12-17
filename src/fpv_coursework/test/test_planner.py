@@ -1,6 +1,7 @@
 from fpv_coursework.core.algorithm import Algorithm
 from fpv_coursework.core.nearest_free import NearestFree
 from fpv_coursework.core.planner import Planner
+from fpv_coursework.core.shortcut import Shortcut
 import pytest
 
 
@@ -16,8 +17,9 @@ class RecordingAlgorithm(Algorithm):
         return self.path or [start, goal]
 
 
-def planner(algorithm, start_snap_m=0.0, goal_snap_m=0.0):
-    return Planner(algorithm, NearestFree(start_snap_m), NearestFree(goal_snap_m))
+def planner(algorithm, start_snap_m=0.0, goal_snap_m=0.0, passes=0):
+    return Planner(algorithm, NearestFree(start_snap_m), NearestFree(goal_snap_m),
+                   Shortcut(passes))
 
 
 def test_runs_algorithm_for_free_endpoints(grid_from_rows):
@@ -99,3 +101,12 @@ def test_route_is_none_when_snap_finds_no_cell(grid_from_rows):
 def test_algorithm_interface_is_abstract():
     with pytest.raises(TypeError):
         Algorithm()
+
+
+@pytest.mark.parametrize('passes, points', [(0, 5), (1, 2)])
+def test_route_is_smoothed(grid_from_rows, passes, points):
+    grid = grid_from_rows(['.....'])
+    algorithm = RecordingAlgorithm([(0, col) for col in range(5)])
+    route = planner(algorithm, passes=passes).plan_route(grid, (0.5, 0.5), (4.5, 0.5))
+    assert len(route) == points
+    assert (route[0], route[-1]) == ((0.5, 0.5), (4.5, 0.5))
