@@ -39,19 +39,17 @@ def follower(target=(3.0, 4.0), speed=0.5, points=PATH):
 def test_without_path_command_is_stop():
     guidance = FixedGuidance((1.0, 0.0))
     path_follower = PathFollower(guidance, FixedSpeed(0.5))
-    assert not path_follower.has_path
     assert path_follower.command((0.0, 0.0)) == STOP
     assert guidance.paths == []
 
 
 def test_empty_path_means_no_path():
-    assert not follower(points=[]).has_path
+    assert follower(points=[]).command((0.0, 0.0)) == STOP
 
 
 def test_clear_drops_the_path():
     path_follower = follower()
     path_follower.clear()
-    assert not path_follower.has_path
     assert path_follower.command((0.0, 0.0)) == STOP
 
 

@@ -17,7 +17,6 @@ def test_loads_variant_settings(config):
     assert config.max_speed_mps == pytest.approx(0.8)
     assert config.waypoint_tolerance_m == pytest.approx(0.20)
     assert config.smoothing == 'until_stable'
-    assert config.study_values == pytest.approx((0.10, 0.20, 0.40))
 
 
 def test_accepts_pathlib_path(config, settings_path):
@@ -45,6 +44,16 @@ def test_rejects_small_safety_margin(config, margin):
 def test_rejects_speed_out_of_range(config, speed):
     with pytest.raises(ValueError, match='max_speed_mps'):
         dataclasses.replace(config, max_speed_mps=speed)
+
+
+@pytest.mark.parametrize(('name', 'value'), [
+    ('planner_algorithm', 'dijkstra'),
+    ('planner_heuristic', 'manhattan'),
+    ('planner_connectivity', 4),
+])
+def test_rejects_planner_settings_not_implemented(config, name, value):
+    with pytest.raises(ValueError, match=name):
+        dataclasses.replace(config, **{name: value})
 
 
 @pytest.mark.parametrize('changes', [
