@@ -31,4 +31,5 @@ __pycache__/
 report_figures/
 
 # Local coursework materials, run logs and screenshots
-docs/
+docs/*
+!docs/checkpoints/
