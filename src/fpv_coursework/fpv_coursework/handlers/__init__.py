@@ -3,6 +3,7 @@ from .arming import ArmingHandler
 from .following_path import FollowingPathHandler
 from .handler import FlightStateHandler
 from .landing import LandingHandler
+from .obstacle_hold import ObstacleHoldHandler
 from .prearm_check import PrearmCheckHandler
 from .request_path import RequestPathHandler
 from .setting_guided import SettingGuidedHandler
@@ -18,6 +19,7 @@ HANDLERS: dict[FlightState, FlightStateHandler] = {
     FlightState.TAKING_OFF: TakingOffHandler(),
     FlightState.REQUEST_PATH: RequestPathHandler(),
     FlightState.FOLLOWING_PATH: FollowingPathHandler(),
+    FlightState.OBSTACLE_HOLD: ObstacleHoldHandler(),
     FlightState.LANDING: LandingHandler(),
     FlightState.EMERGENCY_LANDING: LandingHandler(),
     FlightState.WAITING_FOR_LANDING: WaitingForLandingHandler(),

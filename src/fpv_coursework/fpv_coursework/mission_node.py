@@ -31,6 +31,7 @@ PARAMETER_DEFAULTS = {
     'lookahead_m': 0.5,
     'slowdown_gain': 0.8,
     'control_rate_hz': 10.0,
+    'obstacle_hold_s': 2.0,
 }
 
 TIMEOUT_DEFAULTS_S = {
@@ -50,6 +51,7 @@ FLIGHT_STATES = (
     FlightState.TAKING_OFF,
     FlightState.REQUEST_PATH,
     FlightState.FOLLOWING_PATH,
+    FlightState.OBSTACLE_HOLD,
 )
 
 LANDING_STATES = (
@@ -76,6 +78,7 @@ class MissionNode(Node):
         lookahead_m = self._declare('lookahead_m')
         slowdown_gain = self._declare('slowdown_gain')
         control_rate_hz = self._declare('control_rate_hz')
+        self.obstacle_hold_s = self._declare('obstacle_hold_s')
         self._declare_timeouts()
 
         self.state = FlightState.WAITING_FOR_SYSTEM
@@ -227,6 +230,9 @@ class MissionNode(Node):
 
     def report(self, event: str, **data) -> None:
         self.events_publisher.publish(Messages.to_json({'event': event, **data}))
+
+    def time_in_state_s(self) -> float:
+        return self._state_timer.elapsed_s(self._now_s())
 
     def publish_velocity(self, velocity: Velocity) -> None:
         self.velocity_publisher.publish(Messages.to_twist(self.header(), velocity))
