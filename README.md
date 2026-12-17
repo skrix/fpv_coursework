@@ -41,3 +41,51 @@ source $WORKSPACE_FOLDER/fpv_coursework/src/fpv_coursework/setup.sh
 
 `setup.sh` sources ROS 2, the ArduPilot workspace (`~/ardu_ws`, override with `ARDU_WS`) and this
 workspace, and sets the Gazebo version and resource paths. Source it in every new terminal.
+
+## Build
+
+```bash
+cd $WORKSPACE_FOLDER/fpv_coursework
+colcon build --packages-select fpv_coursework --symlink-install
+source src/fpv_coursework/setup.sh
+```
+
+## Run the mission
+
+```bash
+ros2 launch fpv_coursework coursework.launch.py
+```
+
+This starts Gazebo with the maze, ArduPilot SITL, RViz, slam_toolbox, `planner_node` and
+`metrics_node`; `mission_node` starts 20 s later, once the simulation and the first map are up.
+The drone takes off to 2 m, flies the five waypoints and lands, and `metrics_node` prints where it
+saved the run summary.
+
+| Argument | Default | Meaning |
+|---|---|---|
+| `sim` | `true` | start Gazebo, ArduPilot SITL and the ROS bridge |
+| `rviz` | `true` | start RViz from the simulation bringup |
+| `mission` | `true` | start `mission_node` after the delay |
+| `tolerance` | from `settings.json` (0.2) | waypoint tolerance in m |
+| `run_tag` | start time | name of the run summary file |
+
+`ros2 launch fpv_coursework coursework.launch.py --show-args` lists them. To follow a run:
+
+```bash
+ros2 topic echo /mission/events
+ros2 topic echo /planner/stats
+```
+
+### Node parameters
+
+| Node | Parameter | Default |
+|---|---|---|
+| `mission_node` | `takeoff_altitude_m` | 2.0 |
+| | `lookahead_m`, `slowdown_gain` | 0.5, 0.8 |
+| | `waypoint_tolerance_m` | from `settings.json` |
+| | `critical_distance_m`, `sector_half_width_deg`, `obstacle_hold_s` | 0.45, 60, 2.0 |
+| | `timeout_system_s`, `timeout_prearm_s`, `timeout_takeoff_s` | 120, 120, 40 |
+| | `timeout_no_path_s`, `timeout_segment_s`, `timeout_landing_s` | 15, 120, 60 |
+| | `timeout_mission_s`, `timeout_data_s` | 900, 2 |
+| `planner_node` | `start_snap_m`, `goal_snap_m`, `blockage_margin_m` | 1.0, 0.5, 0.5 |
+| `metrics_node` | `run_tag`, `results_dir` | start time, `~/fpv_runs` |
