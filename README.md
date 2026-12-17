@@ -132,7 +132,7 @@ Spawn a 0.3 × 0.3 × 3 m column (`config/obstacle.sdf`, tall enough to cross th
 altitude) at that point; give each obstacle its own name:
 
 ```bash
-ros2 run ros_gz_sim create -name box1 -x <x> -y <y> -z 1.5 -file $(ros2 pkg prefix fpv_coursework)/share/fpv_coursework/config/obstacle.sdf
+ros2 run fpv_coursework obstacle box1 <x> <y>
 ```
 
 For the static obstacle, launch without the mission and spawn the column in the open, already
