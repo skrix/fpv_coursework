@@ -86,3 +86,11 @@ def test_extending_left_and_down_moves_the_origin(grid_from_rows):
     assert (extended.origin_x, extended.origin_y) == (-3.0, -2.0)
     assert not extended.is_free(extended.world_to_cell(1.5, 0.5))
     assert extended.is_free(extended.world_to_cell(-2.5, -1.5))
+
+
+def test_blocked_cells(grid_from_rows):
+    grid = grid_from_rows(['.#?'])
+    assert grid.is_blocked((0, 1))
+    assert not grid.is_blocked((0, 0))
+    assert not grid.is_blocked((0, 2))
+    assert not grid.is_blocked((0, 3))
