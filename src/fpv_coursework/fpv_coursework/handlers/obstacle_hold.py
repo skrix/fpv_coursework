@@ -1,0 +1,19 @@
+from typing import TYPE_CHECKING
+
+from ..core.path_follower import STOP
+from ..flight_state import FlightState
+from .handler import FlightStateHandler
+
+if TYPE_CHECKING:
+    from ..mission_node import MissionNode
+
+
+class ObstacleHoldHandler(FlightStateHandler):
+
+    def handle(self, node: 'MissionNode') -> None:
+        node.publish_velocity(STOP)
+        if node.time_in_state_s() < node.obstacle_hold_s:
+            return
+
+        node.get_logger().info('Asking for a path around the obstacle')
+        node.state = FlightState.REQUEST_PATH

@@ -1,11 +1,14 @@
 import json
+import math
 
 from geometry_msgs.msg import Point as PointMessage, Pose, PoseStamped, TwistStamped
 from nav_msgs.msg import OccupancyGrid, Path
+from sensor_msgs.msg import LaserScan
 from std_msgs.msg import Header, String
 
 from .core.grid import Grid, Point
 from .core.path_follower import Velocity
+from .core.scan import Scan
 
 SECONDS_PER_NANOSECOND = 1e-9
 
@@ -48,6 +51,18 @@ class Messages:
         twist = TwistStamped(header=header)
         twist.twist.linear.x, twist.twist.linear.y = velocity
         return twist
+
+    @staticmethod
+    def to_scan(message: LaserScan) -> Scan:
+        return Scan(list(message.ranges), message.angle_min, message.angle_increment,
+                    message.range_min, message.range_max)
+
+    @staticmethod
+    def yaw(pose: Pose) -> float:
+        q = pose.orientation
+        sin_yaw = 2.0 * (q.w * q.z + q.x * q.y)
+        cos_yaw = 1.0 - 2.0 * (q.y * q.y + q.z * q.z)
+        return math.atan2(sin_yaw, cos_yaw)
 
     @staticmethod
     def stamp_s(header: Header) -> float:

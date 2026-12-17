@@ -29,7 +29,13 @@ class FollowingPathHandler(FlightStateHandler):
             self.finish_waypoint(node, position)
             return
 
-        node.publish_velocity(node.follower.command(position))
+        velocity = node.follower.command(position)
+        if node.obstacle_ahead(velocity):
+            node.get_logger().warn('Obstacle ahead, stopping')
+            node.hold_for_obstacle()
+            return
+
+        node.publish_velocity(velocity)
 
     def finish_waypoint(self, node: 'MissionNode', position: Point) -> None:
         node.publish_velocity(STOP)
