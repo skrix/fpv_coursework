@@ -14,6 +14,7 @@ from .core.config import Config
 from .core.grid import Grid, Point
 from .core.nearest_free import NearestFree
 from .core.path_shape import PathShape
+from .core.plan_failure import PlanFailure
 from .core.planner import Planner
 from .core.polyline import Polyline
 from .core.shortcut import Shortcut
@@ -29,6 +30,11 @@ MAP_QOS = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
 QUEUE_SIZE = 10
 MS_PER_S = 1000.0
 SMOOTHING_PASSES = {'off': 0, 'once': 1, 'until_stable': 50}
+FAILURE_REASONS = {
+    PlanFailure.START_BLOCKED: 'the start is inside the safety margin of an obstacle',
+    PlanFailure.GOAL_BLOCKED: 'the goal is inside the safety margin of an obstacle',
+    PlanFailure.NO_ROUTE: 'no route connects them',
+}
 
 
 class PlannerNode(Node):
@@ -145,7 +151,8 @@ class PlannerNode(Node):
         y_max = grid.origin_y + grid.height * grid.resolution
         self.get_logger().warn(
             f'No path from ({start[0]:.2f}, {start[1]:.2f}) '
-            f'to ({target[0]:.2f}, {target[1]:.2f}); '
+            f'to ({target[0]:.2f}, {target[1]:.2f}): '
+            f'{FAILURE_REASONS[self._planner.failure]}; '
             f'map x {grid.origin_x:.1f}..{x_max:.1f}, y {grid.origin_y:.1f}..{y_max:.1f}')
 
 
