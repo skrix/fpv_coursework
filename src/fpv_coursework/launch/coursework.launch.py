@@ -20,7 +20,7 @@ VARIANT = Config.from_file(PackageFiles.settings())
 ARGUMENTS = [
     DeclareLaunchArgument('sim', default_value='true',
                           description='start Gazebo, ArduPilot SITL and the ROS bridge'),
-    DeclareLaunchArgument('rviz', default_value='true',
+    DeclareLaunchArgument('view', default_value='true',
                           description='start RViz with the coursework view'),
     DeclareLaunchArgument('mission', default_value='true',
                           description='start the mission after the simulation has settled'),
@@ -55,7 +55,7 @@ def simulation() -> GroupAction:
 def rviz() -> Node:
     config = share_file(PACKAGE, 'config', 'coursework.rviz')
     return Node(package='rviz2', executable='rviz2', arguments=['-d', config],
-                parameters=[SIM_TIME], condition=IfCondition(argument('rviz')))
+                parameters=[SIM_TIME], condition=IfCondition(argument('view')))
 
 
 def slam() -> Node:
