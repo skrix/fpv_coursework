@@ -13,6 +13,7 @@ from .core.circle_inflation import CircleInflation
 from .core.config import Config
 from .core.grid import Grid, Point
 from .core.nearest_free import NearestFree
+from .core.path_shape import PathShape
 from .core.planner import Planner
 from .core.polyline import Polyline
 from .core.shortcut import Shortcut
@@ -89,6 +90,7 @@ class PlannerNode(Node):
         self._publish_stats(replan, planning_time_ms)
 
     def _publish_stats(self, replan: bool, planning_time_ms: float) -> None:
+        straight_moves, diagonal_moves = PathShape.transitions(self._planner.searched)
         stats = {
             'goal_stamp_s': Messages.stamp_s(self._goal.header),
             'replan': replan,
@@ -96,6 +98,9 @@ class PlannerNode(Node):
             'planning_time_ms': planning_time_ms,
             'expanded': self._planner.expanded,
             'length_m': Polyline(self._path).length_m if self._path else 0.0,
+            'straight_moves': straight_moves,
+            'diagonal_moves': diagonal_moves,
+            'turns': PathShape.turns(self._path),
         }
         self._stats_publisher.publish(Messages.to_json(stats))
 
