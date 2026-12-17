@@ -63,3 +63,26 @@ def test_distance_to_cell_count(grid_from_rows, distance_m, covering, within):
     grid = grid_from_rows(['.'], resolution=0.1)
     assert grid.cells_covering(distance_m) == covering
     assert grid.cells_within(distance_m) == within
+
+
+def test_extending_to_points_inside_keeps_the_grid(grid_from_rows):
+    grid = grid_from_rows(['..', '..'])
+    assert grid.extended_to([(0.5, 0.5), (1.5, 1.5)], margin_m=1.0) is grid
+
+
+def test_extending_right_adds_unknown_cells_past_the_point(grid_from_rows):
+    grid = grid_from_rows(['.#'])
+    extended = grid.extended_to([(4.5, 0.5)], margin_m=1.0)
+    assert (extended.width, extended.height) == (6, 1)
+    assert (extended.origin_x, extended.origin_y) == (0.0, 0.0)
+    assert extended.is_free((0, 5))
+    assert not extended.is_free((0, 1))
+
+
+def test_extending_left_and_down_moves_the_origin(grid_from_rows):
+    grid = grid_from_rows(['.#'])
+    extended = grid.extended_to([(-1.5, -0.5)], margin_m=1.0)
+    assert (extended.width, extended.height) == (5, 3)
+    assert (extended.origin_x, extended.origin_y) == (-3.0, -2.0)
+    assert not extended.is_free(extended.world_to_cell(1.5, 0.5))
+    assert extended.is_free(extended.world_to_cell(-2.5, -1.5))
