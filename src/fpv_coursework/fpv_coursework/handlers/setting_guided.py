@@ -9,6 +9,7 @@ if TYPE_CHECKING:
 
 
 class SettingGuidedHandler(FlightStateHandler):
+
     def handle(self, node: 'MissionNode') -> None:
         if not node.request_in_progress:
             node.call_mode_switch(
