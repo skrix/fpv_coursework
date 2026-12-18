@@ -1,0 +1,26 @@
+{
+  "run_tag": "video_plain",
+  "planner_weight": 1.5,
+  "waypoint_tolerance_m": 0.2,
+  "success": true,
+  "failure": null,
+  "mission_time_s": 98.09700000000001,
+  "travelled_m": 58.15614339899908,
+  "planned_length_m": 46.577156399715925,
+  "straight_moves": 681,
+  "diagonal_moves": 193,
+  "turns": 17,
+  "planning_time_ms": 1617.470583000113,
+  "expanded": 147960,
+  "replans": 5,
+  "waypoint_errors_m": [
+    0.16168708677057528,
+    0.18392032831089178,
+    0.18571060163113495,
+    0.17081834830336073,
+    0.1828998132776
+  ],
+  "mean_error_m": 0.17700723565871254,
+  "max_error_m": 0.18571060163113495,
+  "min_obstacle_distance_m": 0.5609164237976074
+}
