@@ -1,7 +1,7 @@
-# FPV coursework: ArduPilot + ROS 2 + Gazebo
+# FPV course project: ArduPilot + ROS 2 + Gazebo
 
-## Курсова робота: Програмно-апаратне забезпечення систем рухомих об’єктів
-## Виконав: Шийка Андрій ІР-34 В-52
+Course project for the discipline "Software and hardware of mobile object systems".
+Author: Andrii Shyika, group IR-34, variant 52.
 
 Variant 52: Weighted A* path planning (w = 1.5, octile heuristic, 8-connected grid) for an
 ArduPilot quadcopter flying through the Gazebo maze on a map that slam_toolbox builds live.
