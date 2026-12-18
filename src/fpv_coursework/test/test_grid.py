@@ -14,6 +14,12 @@ def test_rejects_non_positive_resolution(resolution):
         Grid(resolution, 1, 1, 0.0, 0.0, [0])
 
 
+@pytest.mark.parametrize('width, height', [(0, 1), (1, 0), (-1, 2)])
+def test_rejects_non_positive_size(width, height):
+    with pytest.raises(ValueError):
+        Grid(1.0, width, height, 0.0, 0.0, [])
+
+
 def test_world_to_cell_floors_negative_coordinates(grid_from_rows):
     grid = grid_from_rows(['....'] * 4, resolution=0.5, origin=(-1.0, -1.0))
     assert grid.world_to_cell(-0.9, -0.1) == (1, 0)
