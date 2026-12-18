@@ -1,9 +1,9 @@
 from typing import TYPE_CHECKING
 
+from .handler import FlightStateHandler
 from ..core.grid import Point
 from ..core.path_follower import STOP
 from ..flight_state import FlightState
-from .handler import FlightStateHandler
 
 if TYPE_CHECKING:
     from ..mission_node import MissionNode
