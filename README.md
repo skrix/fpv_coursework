@@ -182,3 +182,30 @@ Press Ctrl+C in the launch terminal. If Gazebo or SITL keep running:
 ```bash
 pkill -f gz; pkill -f arducopter; pkill -f mavproxy
 ```
+
+## Sources
+
+No code is copied from other projects. The package runs on top of these components, used as
+installed dependencies and not changed:
+
+- `ardupilot_gz_bringup` (`iris_maze.launch.py`): the Gazebo maze world, the iris quadcopter with
+  LiDAR, ArduPilot SITL and the ROS–Gazebo bridge;
+- `slam_toolbox` (`async_slam_toolbox_node`): the live `/map`;
+- `ros_gz_sim`: spawning the obstacle columns;
+- `ardupilot_msgs`: the ArduPilot DDS messages and services.
+
+Literature and documentation used:
+
+1. Hart P. E., Nilsson N. J., Raphael B. A Formal Basis for the Heuristic Determination of
+   Minimum Cost Paths. IEEE Transactions on Systems Science and Cybernetics, 1968, 4(2),
+   100–107. DOI: 10.1109/TSSC.1968.300136.
+2. Pohl I. Heuristic search viewed as path finding in a graph. Artificial Intelligence, 1970,
+   1(3–4), 193–204. DOI: 10.1016/0004-3702(70)90007-X.
+3. Macenski S., Jambrecic I. SLAM Toolbox: SLAM for the dynamic world. Journal of Open Source
+   Software, 2021, 6(61), 2783. DOI: 10.21105/joss.02783.
+4. Macenski S., Foote T., Gerkey B., Lalancette C., Woodall W. Robot Operating System 2: Design,
+   architecture, and uses in the wild. Science Robotics, 2022, 7(66), eabm6074.
+   DOI: 10.1126/scirobotics.abm6074.
+5. ArduPilot Dev Team. ROS 2 with Gazebo. https://ardupilot.org/dev/docs/ros2-gazebo.html
+6. Open Robotics. Gazebo Harmonic documentation. https://gazebosim.org/docs/harmonic
+7. Open Robotics. ROS 2 Documentation: Humble. https://docs.ros.org/en/humble/
