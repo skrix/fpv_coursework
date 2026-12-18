@@ -59,3 +59,29 @@ def config(settings_path):
     from fpv_coursework.core.config import Config
 
     return Config.from_file(settings_path)
+
+
+@pytest.fixture
+def ros(monkeypatch, settings_path):
+    import rclpy
+
+    from fpv_coursework.package_files import PackageFiles
+
+    monkeypatch.setattr(PackageFiles, 'settings', staticmethod(lambda: settings_path))
+    rclpy.init()
+    yield
+    rclpy.shutdown()
+
+
+class Recorder:
+
+    def __init__(self) -> None:
+        self.messages = []
+
+    def publish(self, message):
+        self.messages.append(message)
+
+
+@pytest.fixture
+def recorder():
+    return Recorder
