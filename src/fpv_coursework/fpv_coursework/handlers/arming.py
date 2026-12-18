@@ -3,8 +3,8 @@ from typing import TYPE_CHECKING
 
 from ardupilot_msgs.srv import ArmMotors
 
-from ..flight_state import FlightState
 from .handler import FlightStateHandler
+from ..flight_state import FlightState
 
 if TYPE_CHECKING:
     from ..mission_node import MissionNode

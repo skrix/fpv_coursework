@@ -1,4 +1,3 @@
-from ..flight_state import FlightState
 from .arming import ArmingHandler
 from .following_path import FollowingPathHandler
 from .handler import FlightStateHandler
@@ -10,6 +9,7 @@ from .setting_guided import SettingGuidedHandler
 from .taking_off import TakingOffHandler
 from .waiting_for_landing import WaitingForLandingHandler
 from .waiting_for_system import WaitingForSystemHandler
+from ..flight_state import FlightState
 
 HANDLERS: dict[FlightState, FlightStateHandler] = {
     FlightState.WAITING_FOR_SYSTEM: WaitingForSystemHandler(),
